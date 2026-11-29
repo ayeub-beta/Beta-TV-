@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer" />
+  <title>Beta TV</title>
+  <script src="https://content.jwplatform.com/libraries/IDzF9Zmk.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      color: white;
+      font-family: 'Tajawal', sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+    .video-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: black;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    #player {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    /* ===== شعار القناة ===== */
+    #overlay-logo {
+      position: fixed;
+      top: 30px;
+      right: 40px;
+      width: 70px;
+      height: auto;
+      z-index: 2147483647;
+      pointer-events: none;
+      opacity: 1;
+      display: block !important;
+      visibility: visible !important;
+    }
+
+    :fullscreen #overlay-logo,
+    :-webkit-full-screen #overlay-logo,
+    :-moz-full-screen #overlay-logo,
+    :-ms-fullscreen #overlay-logo {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      z-index: 2147483647 !important;
+    }
+
+    /* ===== اسم القناة داخل الفيديو ===== */
+    #overlay-name {
+      position: fixed;
+      top: 22px;
+      right: 105px;
+      z-index: 2147483647;
+      pointer-events: none;
+      font-weight: bold;
+      font-size: 16px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: block !important;
+      visibility: visible !important;
+    }
+
+    /* ===== لوحة القنوات - أصبحت تحتوي عمودين جنبًا إلى جنب ===== */
+    #serversPanel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      /* العرض أصبح متغيرًا: عمود واحد أو عمودان بنفس الحجم كل واحد */
+      width: 38%;
+      max-width: 190px;
+      background: rgba(15,16,22,0.92);
+      backdrop-filter: blur(4px);
+      z-index: 2147483000;
+      transform: translateX(100%);
+      transition: transform 0.25s ease, width 0.25s ease, max-width 0.25s ease;
+      display: flex;
+      flex-direction: row-reverse; /* عمود الأقسام يبقى في اليمين، القنوات تظهر يسارها */
+      padding: 0;
+      overflow: hidden;
+    }
+    #serversPanel.open { transform: translateX(0); }
+    /* عندما تكون هناك قنوات معروضة بجانب الأقسام، يتسع العرض الكلي ليتساوى العمودان في الحجم */
+    #serversPanel.split {
+      width: 68%;
+      max-width: 360px;
+    }
+
+    .panel-column {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 8px;
+      overflow: hidden;
+    }
+    /* عمود الأقسام: نصف العرض عندما تكون اللوحة بوضع split، وكامل العرض غير ذلك */
+    #categoryColumn {
+      width: 100%;
+      flex-shrink: 0;
+      transition: width 0.25s ease;
+      border-left: 1px solid rgba(255,255,255,0.08);
+    }
+    #serversPanel.split #categoryColumn {
+      width: 50%;
+    }
+    /* عمود القنوات: نفس عرض عمود الأقسام تمامًا */
+    #channelColumn {
+      width: 0;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: width 0.25s ease, opacity 0.2s ease;
+    }
+    #serversPanel.split #channelColumn {
+      width: 50%;
+      opacity: 1;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .panel-title {
+      font-weight: bold;
+      font-size: 13px;
+      color: #fff;
+    }
+    .panel-close {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ===== أقسام القنوات (رياضية فقط) ===== */
+    .category-tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 0 1px;
+    }
+    .category-tab {
+      flex: 1;
+      background: #1e2029;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #cfd2da;
+      padding: 6px 3px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-family: 'Tajawal', sans-serif;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .category-tab.active {
+      border-color: #e0263b;
+      color: #ff4d5e;
+      background: rgba(224,38,59,0.12);
+    }
+
+    /* ===== الأقسام الفرعية داخل كل قسم رئيسي ===== */
+    .subcat-btn {
+      background: #1e2029;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 8px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'Tajawal', sans-serif;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      width: 100%;
+    }
+    .subcat-btn .subcat-arrow {
+      opacity: 0.5;
+      font-size: 11px;
+    }
+    .subcat-btn.selected {
+      border-color: #e0263b;
+      color: #ff4d5e;
+      background: rgba(224,38,59,0.12);
+    }
+
+    .subcategory-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .subcategory-title {
+      font-weight: bold;
+      font-size: 14px;
+      color: #ff4d5e;
+    }
+
+    .no-channels-msg {
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .servers-list, .subcats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .server-btn {
+      background: #1e2029;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Tajawal', sans-serif;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .server-btn img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .server-btn.active {
+      border-color: #e0263b;
+      color: #ff4d5e;
+      background: rgba(224,38,59,0.12);
+    }
+
+    .error-message {
+      font-size: 20px;
+      font-weight: bold;
+      color: red;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       بيانات تجريبية توضيحية فقط.
+       استبدل الاسم والشعار وروابط type/url بمصادرك الخاصة التي
+       تملك صلاحية استخدامها ونشرها.
+       ============================================================ -->
+  <script>
+    const CHANNEL_CONFIG = {
+      name: "",                 // يظهر داخل الفيديو
+      logo: "https://j.top4top.io/p_3886khi8e0.png",                            // رابط شعار القناة (اختياري)
+      categories: {
+        sports: {
+          label: "TV",
+          subcategories: [
+            {
+              id: "bein_sports",
+              label: "bein الرحمة",
+              channels: [
+                { label: "bein sports 1", icon: "https://k.top4top.io/p_3679kns9x1.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport1/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 2", icon: "https://b.top4top.io/p_3679fz94o1.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport2/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 3", icon: "https://l.top4top.io/p_3679t0mp81.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport3/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 4", icon: "https://a.top4top.io/p_3679emun11.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport4/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 5", icon: "https://c.top4top.io/p_3679pnyuk1.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport5/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 6", icon: "https://h.top4top.io/p_3679uiltu1.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport6/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 7", icon: "https://f.top4top.io/p_3679184tz1.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport7/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 8", icon: "https://d.top4top.io/p_36798sm7z1.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport8/tracks-v1a1/mono.m3u8" },
+                { label: "bein sports 9", icon: "https://k.top4top.io/p_3679j25n41.jpg", type: "hls", url: "https://tv.kooraiq.com:4433/beIN_sport9/tracks-v1a1/mono.m3u8" }
+              ]
+            },
+            {
+              id: "alwan_sports",
+              label: "الوان الرياضية ",
+              channels: [
+                { label: "الوان الرياضية  1", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://169.58.188.224:3000/live/betatv/betatv123321/alwan_4k1.m3u8" },
+                { label: "الوان الرياضية  2", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641606.m3u8" },
+                { label: "الوان الرياضية  3", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641607.m3u8" },
+                { label: "الوان الرياضية  4", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641608.m3u8" },
+                { label: "الوان الرياضية  5", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641609.m3u8" },
+                { label: "الوان الرياضية  6", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641610.m3u8" },
+                { label: "الوان الرياضية  7", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641611.m3u8" },
+                { label: "الوان الرياضية  8", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641612.m3u8" },
+                { label: "الوان الرياضية  9", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641613.m3u8" },
+                { label: "الوان الرياضية  10", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "http://mh.smpy24.live:80/live/Bengamenbukinafaso2026/msvrpi45e1/1641614.m3u8" },
+                { label: "الوان الرياضية  1 HD", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "https://blcco.linkip.org/live/3458_.m3u8" },
+                { label: "الوان الرياضية  2 HD", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "https://blcco.linkip.org/live/3459_.m3u8" },
+                { label: "الوان الرياضية  3 HD", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "https://blcco.linkip.org/live/3460_.m3u8" },
+                { label: "الوان الرياضية  4 HD", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "https://blcco.linkip.org/live/3461_.m3u8" },
+                { label: "الوان الرياضية  5 HD", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "https://blcco.linkip.org/live/3462_.m3u8" },
+                { label: "الوان الرياضية  6 HD", icon: "https://k.top4top.io/p_3897bt9771.jpg", type: "hls", url: "https://blcco.linkip.org/live/3463_.m3u8" }
+              
+              ]
+            },
+            {
+              id: "thmanya",
+              label: "ثمانية",
+              channels: [
+                { label: "ثمانية 1",icon: "https://g.top4top.io/p_388703siy1.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCT1/wv-pr/manifest.mpd",keyId: "714c789c76686632652eefc19f18c3db",key: "962cee49ee9422b44a6c60a7999854ad"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ثمانية 2",icon: "https://g.top4top.io/p_388703siy1.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCT2/wv-pr/manifest.mpd",keyId: "97e293d59ed72db87f12fe7075d8bb4c",key: "c633955e4477ed5acbae68a2b0f1d216"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ثمانية 3",icon: "https://g.top4top.io/p_388703siy1.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCT3/wv-pr/manifest.mpd",keyId: "4bc8e4e871589a45e7c0c7d245c243c6",key: "4c5e8108e0f3cea4b588f5727d3de482"}                 // ضع رابط mpd الخاص بك هنا
+              ]
+            },   
+            {
+              id: "starzplay",
+              label: "STARZPLAY الدوري الإيطالي ",
+              channels: [
+                { label: "STARZPLAY 1",icon: "https://i.top4top.io/p_3710n78s91.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/ADSP1/wv-pr/manifest.mpd",keyId: "eb5a3a48f3e191a00e3ac1e2d470c491",key: "2c8b7198563527e524d66628c092ef1f"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STARZPLAY 2",icon: "https://i.top4top.io/p_3710n78s91.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/ADSP2/wv-pr/manifest.mpd",keyId: "efca93272b9d34f5cf9d8598f43be5ea",key: "55e5fe489e9c18f6c979c3126d4bcfed"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STARZPLAY 3",icon: "https://i.top4top.io/p_3710n78s91.jpg",type: "dash",url: "https://sps3.starzplayarabia.com/out/v1/95528122fa434bcd948c9ed2e7afabee/index.mpd",keyId: "117c29396ec6fd295880013241a466e1",key: "3dfb883251884e66d784111877c44b13"}                 // ضع رابط mpd الخاص بك هنا
+              ]
+            }, 
+            {
+              id: "STC_SPORTS",
+              label: "STC باقة",
+              channels: [
+                { label: "STC SPORTS 1",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STC/wv-pr/manifest.mpd",keyId: "47f0ab58f5a81c20b5b69dc494cbe102",key: "1e0719da653c2b4652f0b0bf84d96c74"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STC SPORTS 2",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/JAW1/wv-pr/manifest.mpd",keyId: "e74c7d697bd26595b196c6b96e2d4f5b",key: "e288110233737502e8af9184098ab50b"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STC SPORTS 3",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STC3/wv-pr/manifest.mpd",keyId: "1fd615ca2c5353fc5393da466ce31cbc",key: "942822c6e7d3b01dd71bffded7ac0aa8"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STC SPORTS 4",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STC4/wv-pr/manifest.mpd",keyId: "4307d51136956e78dd17fe4884ba66d1",key: "e81223c66a46efacd95b83c9ebbb8c1c"},                 // ضع رابط mpd الخاص بك هنا
+                { label: "STC DRAMA",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCD/wv-pr/manifest.mpd",keyId: "4307d51136956e78dd17fe4884ba66d1",key: "e81223c66a46efacd95b83c9ebbb8c1c"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STC CINMA",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCC/wv-pr/manifest.mpd",keyId: "27941c358897e06211225526fd7d7a64",key: "386f6b34cd5f1a8b27696fd58ed35613"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STC FAMILY",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCF/wv-pr/manifest.mpd",keyId: "5b743d2a372f811f09c7fa55b9f842df",key: "c5a1e1a129825f6cf52521c5217126a4"},                // ضع رابط mpd الخاص بك هنا
+                { label: "STC ثمانية",icon: "https://e.top4top.io/p_38930faj71.jpg",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/STCT/wv-pr/manifest.mpd",keyId: "8ebed7aab13df195c486446acccb4ccc",key: "a514dba4389dbec5a49cc296f838993a"}                 // ضع رابط mpd الخاص بك هنا
+              ]
+            }, 
+            {
+              id: "ALKASS",
+              label: "الكأس الرياضية",
+              channels: [
+                { label: "الكأس الرياضية 1", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass1-p/main.m3u8" },
+                { label: "الكأس الرياضية 2", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass2-p/main.m3u8" },
+                { label: "الكأس الرياضية 3", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass3-p/main.m3u8" },
+                { label: "الكأس الرياضية 4", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass4-p/main.m3u8" },
+                { label: "الكأس الرياضية 5", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass5-p/main.m3u8" },
+                { label: "الكأس الرياضية 6", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass6-p/main.m3u8" },
+                { label: "الكأس الرياضية 7", icon: "https://b.top4top.io/p_3715ledcm1.jpg", type: "hls", url: "https://storage.googleapis.com/livealkass-eu/alkass7-p/main.m3u8" }
+              ]
+            },
+            {
+              id: "SPORTS_AR",
+              label: "القنوات الرياضية العربية",
+              channels: [
+                { label: "AD SPORTS 1",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/AD1/wv-pr/manifest.mpd",keyId: "2810c600349a0cd3a920c7d99bbe00b1",key: "3911049bf0e342e70e0fba2cba6aa628"},                // ضع رابط mpd الخاص بك هنا
+                { label: "AD SPORTS 2",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/AD2/wv-pr/manifest.mpd",keyId: "7295fc09a7633fd460808f1ed854a8b6",key: "5b4c9115617286036232fbb0d583a651"},                // ضع رابط mpd الخاص بك هنا
+                { label: "دبي الرياضية 1",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/DBSH/wv-pr/manifest.mpd",keyId: "507e961ed13ca34c449ba45d6070b06e",key: "c79fa598a6b4ccd40d4b264e16de6134"},                // ضع رابط mpd الخاص بك هنا
+                { label: "دبي الرياضية 2",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/DBS2/wv-pr/manifest.mpd",keyId: "b56ae1a253e92a7efe223858f1b909a5",key: "6f3a9f6cf736fc3cd1727b4b626c943a"},                // ضع رابط mpd الخاص بك هنا
+                { label: "الشارقة الرياضية",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/SHS/wv-pr/manifest.mpd",keyId: "12d37f04317d5c2e5f044a79f967c67e",key: "75deea8e41e389997f34d0ebca3f1fb7"},                // ضع رابط mpd الخاص بك هنا
+                { label: "الكويت الرياضية", icon: "", type: "hls", url: "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8" },
+                { label: "IRAQ SPORTS", icon: "", type: "hls", url: "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8" },
+              ]
+            },
+            {
+              id: "SPORTS_eng",
+              label: "القنوات الرياضية الاجنبية",
+              channels: [
+                { label: "bein 1 eng",icon: "",type: "dash",url: "https://otte.live.fly.ww.aiv-cdn.net/syd-nitro/live/clients/dash/enc/ghwcl6hv68/out/v1/83536910d8034e9b9895a20fbe1c1687/cenc.mpd",keyId: "335DAD778109954503DCBB21DC92015F",key: "24bfd75d436cbf73168a2a2dccd40281"},                // ضع رابط mpd الخاص بك هنا
+                { label: "bein 2 eng",icon: "",type: "dash",url: "https://otte.live.fly.ww.aiv-cdn.net/syd-nitro/live/clients/dash/enc/8m8cd46i1t/out/v1/83985c68e4174e90a58a1f2c024be4c9/cenc.mpd",keyId: "0b42be2664d7e811d04f3e504e0924c5",key: "ae24090123b8c72ac5404dc152847cb8"},                // ضع رابط mpd الخاص بك هنا
+                { label: "bein 3 eng",icon: "",type: "dash",url: "https://a151aivottlinear-a.akamaihd.net/OTTB/sin-nitro/live/dash/enc/q4u5nwaogz/out/v1/18de6d3e65934f3a8de4358e69eab86c/cenc.mpd",keyId: "7995c724a13748ed970840a8ab5bb9b3",key: "67bdaf1e2175b9ff682fcdf0e2354b1e"},                // ضع رابط mpd الخاص بك هنا
+                { label: "TNT PREMEUM", icon: "", type: "hls", url: "http://195.178.110.110/tntsports/index.m3u8" },
+                { label: "TNT SPORTS 1",icon: "",type: "dash",url: "https://otte.live.fly.ww.aiv-cdn.net/fra-nitro/live/clients/dash/enc/rhf2dwosdt/out/v1/ee550d2a68d846c797e6ce4de2e8b76d/cenc.mpd",keyId: "69a5aa835a061ce64a630d1046727e40",key: "d02feac8a999bd06bf4059bf33411749"},                // ضع رابط mpd الخاص بك هنا
+                { label: "TNT SPORTS 2",icon: "",type: "dash",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/puehlftk5j/out/v1/f7f0da1ee112481ca0024e6d4dd97f4a/cenc.mpd",keyId: "f3df7843080ae743bf865dc5fdf64c68",key: "567c863bc12eb74788ea74888c042e1b"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ESPN 1", icon: "", type: "hls", url: "http://195.178.110.110/espn/index.m3u8" },
+                { label: "ESPN 2", icon: "", type: "hls", url: "http://195.178.110.110/espn2/index.m3u8" },
+                { label: "ESPN 3", icon: "", type: "hls", url: "http://195.178.110.110/espn3/index.m3u8" },
+                { label: "ESPN 4", icon: "", type: "hls", url: "http://195.178.110.110/espn4/index.m3u8" },
+                { label: "ESPN 5", icon: "", type: "hls", url: "http://195.178.110.110/espn5/index.m3u8" },
+                { label: "ESPN 6", icon: "", type: "hls", url: "http://195.178.110.110/espn6/index.m3u8" },
+                { label: "ESPN 7", icon: "", type: "hls", url: "http://195.178.110.110/espn7/index.m3u8" },
+                { label: "ESPN vivo", icon: "", type: "hls", url: "http://181.78.12.119:16123/play/ch17/index.m3u8" },
+                { label: "FOX SPORTS 1", icon: "", type: "hls", url: "http://138.59.227.20:8000/play/a085/index.m3u8" },
+                { label: "FOX SPORTS 2", icon: "", type: "hls", url: "http://138.59.227.20:8000/play/a09b/index.m3u8" },
+                { label: "FOX SPORTS 3", icon: "", type: "hls", url: "http://138.59.227.20:8000/play/a06y/index.m3u8" },
+                { label: "FOX+ vivo", icon: "", type: "hls", url: "http://168.228.44.241:9998/play/a09b/index.m3u8" },
+                { label: "fox sports premium", icon: "", type: "hls", url: "http://195.178.110.110/foxsportspremium/index.m3u8" },
+                { label: "PREMIER_LEAGUE_TV",icon: "",type: "dash",url: "https://cdn.stmify.com/peacock/stream/PREMIER_LEAGUE_TV/master.mpd",keyId: "002046c9a49b9ab1cdb6616bec5d26c3",key: "d2f92f6b7edc9a1a05d393ba0c20ef9e"},                // ضع رابط mpd الخاص بك هنا
+                { label: "Sport TV",icon: "",type: "dash",url: "https://dash2.antik.sk/stream/nvidia_sport_1/playlist_cenc.mpd",keyId: "11223344556677889900112233445566",key: "4b80724d0ef86bcb2c21f7999d67739d"},                // ضع رابط mpd الخاص بك هنا
+                { label: "PREMIER SPORTS 1",icon: "",type: "dash",url: "https://otte.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/vwq77hfgzw/out/v1/b858e0b845c64cec953887bd4269e4ea/cenc.mpd",keyId: "1444f4235529f183f0a5a486befe9cdb",key: "a0aefedd2376a54b8b50f9b7c2d50ac7"},                // ضع رابط mpd الخاص بك هنا
+                { label: "D sports 1",icon: "",type: "dash",url: "https://otte-qw.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/3gg2jnixjn/out/v1/e1840e01f3f14563b66bbb944d5cc54c/cenc.mpd",keyId: "f8b207c10f3f76aeba32a360ec52b9e4",key: "afad49d20eb39670e93e371c1d669921"},                // ضع رابط mpd الخاص بك هنا
+                { label: "D sports 2",icon: "",type: "dash",url: "https://otte.live.fly.ww.aiv-cdn.net/gru-nitro/live/clients/dash/enc/rgilyeubta/out/v1/09a67027b18f4fd78aaa3794a2aacfe8/cenc.mpd",keyId: "03f12d6a3dbfd3a6fa7dd7f6417e0c11",key: "ea07b87acdf2e45be824cde4a1cf3504"},                // ضع رابط mpd الخاص بك هنا
+                { label: "M6",icon: "",type: "dash",url: "https://origin-m6web.live.6cloud.fr/out/v1/6play/6play-m6/cmaf_cenc00/dash-short-hd.mpd",keyId: "433ffba670963e70857859a9dff4be04",key: "51ede3a821229fe81e71282c8eff80e3"},                 // ضع رابط mpd الخاص بك هنا
+                { label: "premiere 1", icon: "", type: "hls", url: "http://195.178.110.110/premiere1/index.m3u8" },
+                { label: "premiere 2", icon: "", type: "hls", url: "http://195.178.110.110/premiere2/index.m3u8" },
+                { label: "premiere 3", icon: "", type: "hls", url: "http://195.178.110.110/premiere3/index.m3u8" },
+                { label: "premiere 4", icon: "", type: "hls", url: "http://195.178.110.110/premiere4/index.m3u8" },
+                { label: "premiere 5", icon: "", type: "hls", url: "http://195.178.110.110/premiere5/index.m3u8" },
+                { label: "premiere 6", icon: "", type: "hls", url: "http://195.178.110.110/premiere6/index.m3u8" },
+                { label: "premiere 7", icon: "", type: "hls", url: "http://195.178.110.110/premiere7/index.m3u8" },
+                { label: "SPORTS TV 1", icon: "", type: "hls", url: "http://195.178.110.110/sportv/index.m3u8" },
+                { label: "SPORTS TV 2", icon: "", type: "hls", url: "http://195.178.110.110/sportv2/index.m3u8" },
+                { label: "SPORTS TV 3", icon: "", type: "hls", url: "http://195.178.110.110/sportv3/index.m3u8" },
+                { label: "inter Milan", icon: "", type: "hls", url: "http://102.129.186.182:81/inter/index.m3u8" },
+                { label: "M6",icon: "",type: "dash",url: "https://origin-m6web.live.6cloud.fr/out/v1/6play/6play-m6/cmaf_cenc00/dash-short-hd.mpd",keyId: "433ffba670963e70857859a9dff4be04",key: "51ede3a821229fe81e71282c8eff80e3"},                 // ضع رابط mpd الخاص بك هنا
+                { label: "fubo sports",icon: "",type: "dash",url: "https://otte.cache.aiv-cdn.net/bom-nitro/live/clients/dash/enc/3b7qwiqzk3/out/v1/9f14895badca43e6a716db021dcd0c31/cenc.mpd",keyId: "dc69b6159a0f9f0a4e03b3ff91cbacd5",key: "d0dcbcd7723bc40df0bf34c9c092d51f"}                // ضع رابط mpd الخاص بك هنا
+              ]
+            },
+            {
+              id: "SHAHID_SPORTS",
+              label: "باقة القنوات شاهد",
+              channels: [
+                { label: "SHAHID SPORTS 1",icon: "https://c.top4top.io/p_3764vuwym1.jpg",type: "dash",url: "https://shahid-sports-1-enc.edgenextcdn.net/out/v1/0169cfa282614ebe97ef0201da87bb04/index.mpd",keyId: "ab081a704aad41829b1123b09b6ecafd",key: "dd51609092fff15e68b91debf5d591f9"},                // ضع رابط mpd الخاص بك هنا
+                { label: "SHAHID SPORTS 2",icon: "https://c.top4top.io/p_3764vuwym1.jpg",type: "dash",url: "https://shahid-sports-2-enc.edgenextcdn.net/out/v1/589aa6b16ce942388695b5b214f4ae93/index.mpd",keyId: "50a7f3afc00a40b38face4db639d0e4c",key: "ad7000691326064706281a700b7d6714"},                // ضع رابط mpd الخاص بك هنا
+                { label: "SHAHID SPORTS 3",icon: "https://c.top4top.io/p_3764vuwym1.jpg",type: "dash",url: "https://shahid-sports-3-enc.edgenextcdn.net/out/v1/2658c96bbfa54f339e357fe36361587e/index.mpd",keyId: "2b6f6b340aa8467785e4e82f9320fb5a",key: "8889701d704078c4d910ed1409413d9b"},                // ضع رابط mpd الخاص بك هنا
+                { label: "SHAHID SPORTS 4",icon: "https://c.top4top.io/p_3764vuwym1.jpg",type: "dash",url: "https://shahid-sports-4-enc.edgenextcdn.net/out/v1/f813ab47644d4c41a99285513f6c7409/index.mpd",keyId: "6477160076644679af1028534f03f67e",key: "1267f99705113a62c7782c4d5281a7eb"},                // ضع رابط mpd الخاص بك هنا
+                { label: "SHAHID SPORTS 5",icon: "https://c.top4top.io/p_3764vuwym1.jpg",type: "dash",url: "https://shahid-sports-5-enc.edgenextcdn.net/out/v1/ae00715d1c2c4432852b44a254c04a3d/index.mpd",keyId: "e2df3c205b674360bc6f364ba1090e70",key: "93da2c77bc812bc05a6e20ad8d35ea78"},                 // ضع رابط mpd الخاص بك هنا
+                { label: "شاهد افلام", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8" },
+                { label: "شاهد طرب", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx002/playlist.m3u8" },
+                { label: "شاهد العاصوف", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx003/playlist.m3u8" },
+                { label: "شاهد سراج", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx004/playlist.m3u8" },
+                { label: "شاهد جاك العلم", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx005/playlist.m3u8" },
+                { label: "شاهد مرايا", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8" },
+                { label: "شاهد مسرح مصر", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx009/playlist.m3u8" },
+                { label: "شاهد باب الحارة", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8" },
+                { label: "Movies Action شاهد", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8" },
+                { label: "شاهد Movies thriller", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8" },
+                { label: "شاهد الكبير اوي", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx013/playlist.m3u8" },
+                { label: "شاهد اللعبة", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx014/playlist.m3u8" },
+                { label: "شاهد طاش", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx015/playlist.m3u8" },
+                { label: "شاهد القرءان الكريم بصوت السديسي", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx016/playlist.m3u8" },
+                { label: "شاهد ناصر القصبي", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx017/playlist.m3u8" },
+                { label: "شاهد ماجد المهندس", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx019/playlist.m3u8" },
+                { label: "شاهد استوديو", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx022/playlist.m3u8" },
+                { label: "شاهد عروس بيروت", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx024/playlist.m3u8" },
+                { label: "شاهد بقعة ضوء", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx025/playlist.m3u8" },
+                { label: "شاهد ستيلتو", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx026/playlist.m3u8" },
+                { label: "شاهد البودكاست", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx028/playlist.m3u8" },
+                { label: "شاهد فيروز", icon: "", type: "hls", url: "https://shd-amg-fast.edgenextcdn.net/tx029/playlist.m3u8" }
+              ]
+            },
+            {
+              id: "MBC",
+              label: "باقة MBC",
+              channels: [
+                { label: "MBC 1", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1-na/eec141533c90dd34722c503a296dd0d8/index.m3u8" },
+                { label: "MBC 2",icon: "",type: "dash",url: "https://ev-fast-mpd.starzplayarabia.com/live/eds/MBC_2HD/DASH/MBC_2HD.mpd",keyId: "535b41e50f71d5dcdd7b61685500980f",key: "864e981865940ef26cde333a1a8be344"},                // ضع رابط mpd الخاص بك هنا
+                { label: "MBC 3", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8" },
+                { label: "MBC 4", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8" },
+                { label: "MBC 5", icon: "", type: "hls", url: "https://shd-mediacdn-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8" },
+                { label: "MBC MAX",icon: "",type: "dash",url: "https://ev-fast-mpd.starzplayarabia.com/live/eds/MBC_Max_HD/DASH/MBC_Max_HD.mpd",keyId: "d995e35f26a3f5ad83f783272d33d956",key: "5e065664006dfd499957b7a4324c8a4f"},                // ضع رابط mpd الخاص بك هنا
+                { label: "MBC MASER", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8" },
+                { label: "MBC MASER 2",icon: "",type: "dash",url: "https://ev-tcn-dxb-cdn.aws.playco.com/live/eds/MBC_Maser_2/DASH/MBC_Maser_2.mpd",keyId: "1ef41252601d15b560384657fa94e854",key: "168e8db00dc987474b11fe806f523415"},                // ضع رابط mpd الخاص بك هنا
+                { label: "MBC MASER DRAMA", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8?aws.manifestfilter=video_height:144-720;video_codec:H264&video_height=144-720&video_codec=H264" },
+                { label: "MBC IRAQ", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8" },
+                { label: "MBC ACTION",icon: "",type: "dash",url: "https://ev-fast-mpd.starzplayarabia.com/live/eds/MBC_Action_HD/DASH/MBC_Action_HD.mpd",keyId: "d889ec7cb5cd8acb44f702726a56ae21",key: "37be04cfb92f19ecd6074b976c1f3c54"},                // ضع رابط mpd الخاص بك هنا
+                { label: "MBC Bollywood", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-bollywood/546eb40d7dcf9a209255dd2496903764/index.m3u8" },
+                { label: "MBC DRAMA", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama/2c28a458e2f3253e678b07ac7d13fe71/index.m3u8?aws.manifestfilter=video_height:144-720;video_codec:H264&video_height=144-720&video_codec=H264" },
+                { label: "MBC DRAMA+", icon: "", type: "hls", url: "https://shd-mediacdn-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8" },
+                { label: "MBC Persia", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8?aws.manifestfilter=video_height:144-720;video_codec:H264&video_height=144-720&video_codec=H264" },
+                { label: "وناسة", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-wanasah/13e82ea6232fa647c43b26e8a41f173d/index.m3u8?aws.manifestfilter=video_height:144-720;video_codec:H264&video_height=144-720&video_codec=H264" },
+                { label: "MBC Elife",icon: "",type: "dash",url: "https://ev-fast-mpd.starzplayarabia.com/live/eds/MBC_Plus_eLife_HD/DASH/MBC_Plus_eLife_HD.mpd",keyId: "867c8d7670eab5e7aa10571830ad3d8c",key: "030cf68626950b12145bc7147d6a9bda"},              // ضع رابط mpd الخاص بك هنا 
+                { label: "MBC FM", icon: "", type: "hls", url: "https://shd-gcp-live.lg.mncdn.com/live/bitmovin-mbc-fm/3f36f7db6086acf058dc51681c87f8ad/index.m3u8?aws.manifestfilter=video_height:144-720;video_codec:H264&video_height=144-720&video_codec=H264" }
+              ]
+            },
+            {
+              id: "Roya",
+              label: "باقة رؤيا",
+              channels: [
+                { label: "رؤيا tv", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8" },
+                { label: "رؤيا الاخبارية", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://live.kwikmotion.com/royanewspublic/royanews.smil/playlist.m3u8" },
+                { label: "رؤيا الرياضية", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://fast.kwikmotion.com/roya/sport/playlist.m3u8" },
+                { label: "رؤيا الكوميدية", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://fast.kwikmotion.com/roya/comedy/playlist.m3u8" },
+                { label: "مطبخ رؤيا", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://fast.kwikmotion.com/roya/kitchen/playlist.m3u8" },
+                { label: "رؤيا فلسطين", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://fast.kwikmotion.com/roya/roya_palestine/playlist.m3u8" },
+                { label: "رؤيا الاطفال", icon: "https://g.top4top.io/p_3644gziwm1.jpg", type: "hls", url: "https://fast.kwikmotion.com/roya/kids/playlist.m3u8" },
+              ]
+            },
+            {
+              id: "ART",
+              label: "ART باقة",
+              channels: [
+                { label: "ART 1 افلام",icon: "",type: "dash",url: "https://ev-fuj-dxb-cdn-edge2.aws.playco.com/live/eds/ART_Aflam/DASH/ART_Aflam.mpd",keyId: "264e7cb9dfd6b9e5c281c97db4c2b4fa",key: "47425a7e8f7e4030d186559852ae97db"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ART 2 افلام",icon: "",type: "dash",url: "https://ev-fuj-dxb-cdn-edge2.aws.playco.com/live/eds/ART_Aflam_2/DASH/ART_Aflam_2.mpd",keyId: "809a386e57689d56c01a5c3190889641",key: "d54639bb7d418d515e5198663a6d7ae5"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ART سيما",icon: "",type: "dash",url: "https://ev-fuj-dxb-cdn-edge2.aws.playco.com/live/eds/ART_Cinema/DASH/ART_Cinema.mpd",keyId: "bd484fc91dcf152010a0e367e15ab60e",key: "d9bed0a77b7da410129820bcc6606670"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ART حكايات",icon: "",type: "dash",url: "https://ev-fuj-dxb-cdn-edge2.aws.playco.com/live/eds/ART_Hekayat/DASH/ART_Hekayat.mpd",keyId: "3d614bb04140eda383d117fb55e9a361",key: "b669cdf2cb65eff56d1e3534c7a54b53"},                 // ضع رابط mpd الخاص بك هنا
+                { label: "ART حكايات 2",icon: "",type: "dash",url: "https://ev-fuj-dxb-cdn-edge2.aws.playco.com/live/eds/ART_Hekayat_2/DASH/ART_Hekayat_2.mpd",keyId: "4ccb01903d6868e27953ff0298d4ac05",key: "d156518d6ab453d9f9d12c243280be8f"}                // ضع رابط mpd الخاص بك هنا
+              ]
+            },
+            {
+              id: "mix",
+              label: "باقة MIX",
+              channels: [
+                { label: "MIX HOLLYWOOD", icon: "", type: "hls", url: "https://ml-pull-hwc.myco.io/MixTV/hls/index.m3u8" },
+                { label: "MIX ONE", icon: "", type: "hls", url: "https://ml-pull-hwc.myco.io/MixONE/hls/index.m3u8" },
+                { label: "MIX بالعربي", icon: "", type: "hls", url: "https://ml-pull-hwc.myco.io/MixBelAraby/hls/index.m3u8" },
+              ]
+            },
+            {
+              id: "wth",
+              label: "باقة قنوات الوثائقية",
+              channels: [
+                { label: "Discovery",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/DSC/wv-pr/manifest.mpd",keyId: "1eecd547ede99578bdef60af3195929d",key: "f6907d65b8405097d477e0e0b69007f2"},                // ضع رابط mpd الخاص بك هنا
+                { label: "Di2",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/DCX/wv-pr/manifest.mpd",keyId: "2e364252e8341f5b172da9aa813947e7",key: "674099ec66ddecbc55a244ce06228188"},                // ضع رابط mpd الخاص بك هنا
+                { label: "ناشونال جغرافيك",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/NHD/wv-pr/manifest.mpd",keyId: "276e56bc14095f327bbf0c936eb7b38c",key: "63127eaddb18c596db05657424849519"},                // ضع رابط mpd الخاص بك هنا
+                { label: "TLC",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/TLC/wv-pr/manifest.mpd",keyId: "c7742eb49b93c8241631be8920cc07ba",key: "819bcbdf2d6606a3345a2adb1cbbfa57"},                 // ضع رابط mpd الخاص بك هنا
+                { label: "DFC",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/DCF/wv-pr/manifest.mpd",keyId: "bce56c8de2f1b27b16dd7d3abc2409b6",key: "8c1c393bb61be740910438f6e49c7c32"},                // ضع رابط mpd الخاص بك هنا
+                { label: "HG TV",icon: "",type: "dash",url: "https://scccrwb-live.cdn.intigral-ott.net/bpk-tv/HGTV/wv-pr/manifest.mpd",keyId: "9692022f609d8b8fa2525048aaed26c3",key: "42f4137b0a0f3ee9e52aeddb8a9544e1"}                // ضع رابط mpd الخاص بك هنا
+              ]
+            },
+            {
+              id: "kids",
+              label: "باقة اطفال",
+              channels: [
+                { label: "MBC 3", icon: "", type: "hls", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8" },
+                { label: "مرايا اطفال", icon: "", type: "hls", url: "https://live.kwikmotion.com/smckidslive/tjkids1.smil/smckidspublish/tjkids1_source/chunks.m3u8" },
+                { label: "رؤيا الاطفال", icon: "", type: "hls", url: "https://fast.kwikmotion.com/roya/kids/playlist.m3u8" },
+              ]
+            }
+            // أضف المزيد من الأقسام الفرعية بنفس النمط، وضع روابطك ومفاتيحك الخاصة هنا فقط
+          ]
+        }
+      }
+    };
+  </script>
+  <!-- ============================================================ -->
+
+  <img id="overlay-logo" src="" alt="logo" />
+  <div id="overlay-name"></div>
+
+  <div class="video-container">
+    <div id="player"></div>
+    <div class="error-message" id="errorMessage">لا يوجد بث حاليًا</div>
+
+    <div id="serversPanel">
+
+      <!-- العمود الأول: الأقسام والأقسام الفرعية (يبقى ظاهرًا دائمًا) -->
+      <div class="panel-column" id="categoryColumn">
+        <div class="panel-header">
+          <button class="panel-close" id="panelCloseBtn">✕</button>
+          <div class="panel-title">القنوات</div>
+        </div>
+        <div class="category-tabs" id="categoryTabs">
+          <button class="category-tab active" data-category="sports">رياضية</button>
+        </div>
+        <div class="subcats-list" id="subcatsList"></div>
+      </div>
+
+      <!-- العمود الثاني: قنوات القسم الفرعي المختار، يظهر بجانب الأول بنفس الحجم -->
+      <div class="panel-column" id="channelColumn">
+        <div class="subcategory-header" id="subcategoryHeader">
+          <span class="subcategory-title" id="subcategoryTitle"></span>
+        </div>
+        <div class="servers-list" id="serversList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ضع مفتاح JW Player الخاص بك هنا
+    jwplayer.key = 'XSuP4qMl+9tK17QNb+4+th2Pm9AWgMO/cYH8CI0HGGr7bdjo';
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // تطبيق إعدادات القناة (الاسم + الشعار)
+      var logoEl = document.getElementById('overlay-logo');
+      if (CHANNEL_CONFIG.logo) logoEl.src = CHANNEL_CONFIG.logo;
+      document.getElementById('overlay-name').textContent = CHANNEL_CONFIG.name;
+      document.title = CHANNEL_CONFIG.name || "مشغل القنوات";
+
+      // تجميع كل القنوات من كل الأقسام والأقسام الفرعية في مصفوفة واحدة (لتشغيل أول قناة متاحة فقط)
+      function getAllChannels() {
+        const all = [];
+        Object.keys(CHANNEL_CONFIG.categories).forEach(function (catKey) {
+          CHANNEL_CONFIG.categories[catKey].subcategories.forEach(function (sub) {
+            sub.channels.forEach(function (ch) { if (ch.url) all.push(ch); });
+          });
+        });
+        return all;
+      }
+
+      // القناة الحالية المشغّلة
+      let currentChannel = getAllChannels()[0] || null;
+
+      // حالة التنقل داخل اللوحة
+      let currentCategory = "sports";
+      let currentSubcategoryId = null; // null = لا يوجد قسم فرعي مختار بعد (عمود القنوات مطوي)
+
+      // يبني playlist مناسب حسب نوع القناة (hls أو dash+clearkey)
+      function buildPlaylist(channel) {
+        if (!channel || !channel.url) return [];
+
+        if (channel.type === "dash") {
+          const source = { type: "dash", file: channel.url };
+          if (channel.keyId && channel.key) {
+            source.drm = {
+              clearkey: {
+                keyId: channel.keyId,
+                key: channel.key
+              }
+            };
+          }
+          return [{ sources: [source] }];
+        }
+
+        // الافتراضي: hls
+        // الافتراضي: hls
+  const hlsSource = { type: "hls", file: channel.url };
+  if (channel.userAgent) hlsSource.userAgent = channel.userAgent;
+  if (channel.referer) hlsSource.referer = channel.referer;
+  return [{ sources: [hlsSource] }];
+      }
+
+      const errorMessage = document.getElementById('errorMessage');
+
+      var player = jwplayer("player").setup({
+        playlist: buildPlaylist(currentChannel),
+        width: "100%",
+        height: "100%",
+        aspectratio: "16:9",
+        autostart: true,
+        controls: true,
+        mute: false,
+        volume: 100,
+        stretching: "uniform",
+        cast: {},
+        sharing: {},
+        playbackRateControls: true,
+        playbackRates: [0.5, 1, 1.25, 1.5, 2]
+      });
+
+      player.on('error', function () {
+        errorMessage.style.display = 'block';
+      });
+      player.on('play', function () {
+        errorMessage.style.display = 'none';
+      });
+
+      // ===== زر تكبير/تصغير مخصص =====
+      let isExpanded = false;
+      const expandSvg = `<svg fill="#ffffff" version="1.1" xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 100 100"><g><path d="M22.661,20.5H36c1.104,0,2-0.896,2-2s-0.896-2-2-2H19c-1.104,0-2.5,1.276-2.5,2.381v17c0,1.104,0.896,2,2,2s2-0.896,2-2V24.876l16.042,15.791c0.391,0.391,1.027,0.586,1.539,0.586s1.086-0.195,1.477-0.586c0.781-0.781,0.812-2.237,0.031-3.019L22.661,20.5z"></path><path d="M83,16.5H66c-1.104,0-2,0.896-2,2s0.896,2,2,2h12.605L61.647,37.648c-0.781,0.781-0.781,2.142,0,2.923c0.39,0.391,0.902,0.633,1.414,0.633s0.774-0.171,1.164-0.562l16.274-16.5v11.738c0,1.104,0.896,2,2,2s2-0.896,2-2v-17C84.5,17.776,84.104,16.5,83,16.5z"></path><path d="M36.542,60.962L20.5,76.754V65.881c0-1.104-0.896-2-2-2s-2,0.896-2,2v17c0,1.104,1.396,1.619,2.5,1.619h17c1.104,0,2-0.896,2-2s-0.896-2-2-2H22.529L39.62,63.6c0.781-0.781,0.656-1.951-0.125-2.732C38.715,60.086,37.322,60.181,36.542,60.962z"></path><path d="M82.5,63.881c-1.104,0-2,0.896-2,2v11.606L64.226,60.962c-0.78-0.781-1.923-0.781-2.703,0c-0.781,0.781-0.719,1.856,0.062,2.638l17.152,16.9H66c-1.104,0-2,0.896-2,2s0.896,2,2,2h17c1.104,0,1.5-0.515,1.5-1.619v-17C84.5,64.776,83.604,63.881,82.5,63.881z"></path></g></svg>`;
+
+      player.addButton(expandSvg, "تكبير/تصغير", function () {
+        const video = document.querySelector(".jwplayer video");
+        if (!video) return;
+        video.style.objectFit = isExpanded ? "fill" : "contain";
+        isExpanded = !isExpanded;
+      }, "expandButton");
+
+      // ===== زر عرض قائمة القنوات =====
+      const listSvg = `<svg fill="#ffffff" xmlns="http://www.w3.org/2000/svg" width="22px" height="22px" viewBox="0 0 24 24"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"></path></svg>`;
+
+      player.addButton(listSvg, "قائمة القنوات", function () {
+        serversPanel.classList.toggle('open');
+      }, "serversButton");
+
+      player.on("ready", function () {
+        console.log("تم تحميل المشغل بنجاح!");
+      });
+
+      // ===== معالجة Fullscreen لنقل الشعار والاسم وقائمة القنوات داخل عنصر الـ Fullscreen =====
+      function moveOverlaysToFullscreenElement() {
+        var logo = document.getElementById('overlay-logo');
+        var name = document.getElementById('overlay-name');
+        var panel = document.getElementById('serversPanel');
+        var fsEl = document.fullscreenElement ||
+                   document.webkitFullscreenElement ||
+                   document.mozFullScreenElement ||
+                   document.msFullscreenElement;
+
+        var target = fsEl || document.querySelector('.video-container');
+        target.appendChild(logo);
+        target.appendChild(name);
+        target.appendChild(panel);
+        ensureOverlaysVisible();
+      }
+
+      document.addEventListener('fullscreenchange', moveOverlaysToFullscreenElement);
+      document.addEventListener('webkitfullscreenchange', moveOverlaysToFullscreenElement);
+      document.addEventListener('mozfullscreenchange', moveOverlaysToFullscreenElement);
+      document.addEventListener('MSFullscreenChange', moveOverlaysToFullscreenElement);
+
+      player.on('fullscreen', function () {
+        setTimeout(moveOverlaysToFullscreenElement, 100);
+      });
+
+      function ensureOverlaysVisible() {
+        var logo = document.getElementById('overlay-logo');
+        if (logo) {
+          logo.style.display = 'block';
+          logo.style.visibility = 'visible';
+          logo.style.opacity = '1';
+          logo.style.zIndex = '2147483647';
+          logo.style.position = 'fixed';
+          logo.style.top = '30px';
+          logo.style.right = '40px';
+          logo.style.width = '70px';
+          logo.style.pointerEvents = 'none';
+        }
+        var name = document.getElementById('overlay-name');
+        if (name) {
+          name.style.display = 'block';
+          name.style.visibility = 'visible';
+          name.style.zIndex = '2147483647';
+        }
+      }
+      setInterval(ensureOverlaysVisible, 500);
+
+      // ===== لوحة القنوات: عمودان جنبًا إلى جنب =====
+      const serversPanel = document.getElementById('serversPanel');
+      const panelCloseBtn = document.getElementById('panelCloseBtn');
+      const subcatsList = document.getElementById('subcatsList');
+      const serversList = document.getElementById('serversList');
+      const subcategoryHeader = document.getElementById('subcategoryHeader');
+      const subcategoryTitle = document.getElementById('subcategoryTitle');
+
+      // يعرض قائمة الأقسام الفرعية في العمود الأول (يظل ظاهرًا دائمًا)
+      function renderSubcategoriesList() {
+        subcatsList.innerHTML = '';
+
+        const category = CHANNEL_CONFIG.categories[currentCategory];
+        const subcategories = (category && category.subcategories) || [];
+
+        if (subcategories.length === 0) {
+          const emptyMsg = document.createElement('div');
+          emptyMsg.className = 'no-channels-msg';
+          emptyMsg.textContent = 'لا توجد أقسام فرعية في هذا القسم حاليًا';
+          subcatsList.appendChild(emptyMsg);
+          return;
+        }
+
+        subcategories.forEach(function (sub) {
+          const btn = document.createElement('button');
+          btn.className = 'subcat-btn' + (sub.id === currentSubcategoryId ? ' selected' : '');
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = sub.label;
+          btn.appendChild(labelSpan);
+          const arrow = document.createElement('span');
+          arrow.className = 'subcat-arrow';
+          arrow.textContent = '‹';
+          btn.appendChild(arrow);
+          btn.addEventListener('click', function () {
+            // عند الضغط، يظهر عمود القنوات بجانب عمود الأقسام بنفس الحجم، دون إخفاء الأقسام
+            currentSubcategoryId = sub.id;
+            renderSubcategoriesList();
+            renderChannelsList();
+            serversPanel.classList.add('split');
+          });
+          subcatsList.appendChild(btn);
+        });
+      }
+
+      // يعرض قنوات القسم الفرعي المختار في العمود الثاني
+      function renderChannelsList() {
+        const category = CHANNEL_CONFIG.categories[currentCategory];
+        const subcategory = category && category.subcategories.find(function (s) { return s.id === currentSubcategoryId; });
+
+        if (!subcategory) {
+          serversPanel.classList.remove('split');
+          return;
+        }
+
+        subcategoryTitle.textContent = subcategory.label;
+        serversList.innerHTML = '';
+
+        const channels = subcategory.channels.filter(function (c) { return c.url; });
+
+        if (channels.length === 0) {
+          const emptyMsg = document.createElement('div');
+          emptyMsg.className = 'no-channels-msg';
+          emptyMsg.textContent = 'لا توجد قنوات في هذا القسم حاليًا';
+          serversList.appendChild(emptyMsg);
+          return;
+        }
+
+        channels.forEach(function (channel) {
+          const btn = document.createElement('button');
+          btn.className = 'server-btn' + (channel === currentChannel ? ' active' : '');
+          if (channel.icon) {
+            const img = document.createElement('img');
+            img.src = channel.icon;
+            img.alt = '';
+            btn.appendChild(img);
+          }
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = channel.label;
+          btn.appendChild(labelSpan);
+          btn.addEventListener('click', function () {
+            if (channel === currentChannel) {
+              serversPanel.classList.remove('open');
+              return;
+            }
+            currentChannel = channel;
+            player.load(buildPlaylist(channel));
+            player.play(true);
+            renderChannelsList();
+            serversPanel.classList.remove('open');
+          });
+          serversList.appendChild(btn);
+        });
+      }
+
+      // البداية: عرض الأقسام الفرعية للقسم الرياضي (الافتراضي)، وعمود القنوات مطوي حتى يُختار قسم
+      renderSubcategoriesList();
+
+      // ===== أزرار الأقسام الرئيسية (رياضية فقط) =====
+      const categoryTabs = document.querySelectorAll('.category-tab');
+      categoryTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          if (this.dataset.category === currentCategory) return;
+          currentCategory = this.dataset.category;
+          currentSubcategoryId = null; // طي عمود القنوات عند تغيير القسم الرئيسي
+          categoryTabs.forEach(function (t) { t.classList.remove('active'); });
+          this.classList.add('active');
+          serversPanel.classList.remove('split');
+          renderSubcategoriesList();
+        });
+      });
+
+      panelCloseBtn.addEventListener('click', function () {
+        serversPanel.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>
