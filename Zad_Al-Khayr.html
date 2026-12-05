@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>زاد الخير | ZAAD ALKHAIR - الفلوجة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f7f5f0;
+      --bg-card: #ffffff;
+      --bg-subtle: #efece4;
+      --primary: #1b6b45;
+      --primary-dark: #124d31;
+      --primary-light: #e5f3ec;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --text-main: #1c2421;
+      --text-muted: #5c6b64;
+      --border: #e2dfd7;
+      --shadow-sm: 0 2px 8px rgba(18, 77, 49, 0.06);
+      --shadow-md: 0 8px 24px rgba(18, 77, 49, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    body.dark-mode {
+      --bg-app: #0f1714;
+      --bg-card: #18231e;
+      --bg-subtle: #223029;
+      --primary: #2ca36b;
+      --primary-dark: #1f7a4f;
+      --primary-light: #1a382a;
+      --accent: #f59e0b;
+      --accent-light: #3b2d14;
+      --danger: #ef4444;
+      --danger-light: #3b1818;
+      --text-main: #f1f5f3;
+      --text-muted: #9eb0a7;
+      --border: #2a3b33;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #dcd8ce;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    body.dark-mode {
+      background-color: #070b09;
+    }
+
+    /* App Container */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      max-height: 920px;
+      background-color: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        height: 94vh;
+        border-radius: 30px;
+        border: 4px solid #232d28;
+      }
+    }
+
+    /* Splash & Onboarding Screens */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #124d31 0%, #1b6b45 55%, #238355 100%);
+      color: #ffffff;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 24px;
+      text-align: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-16px);
+    }
+
+    .logo-badge {
+      width: 96px;
+      height: 96px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      margin: 0 auto 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Header */
+    .app-header {
+      background-color: var(--bg-card);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Role & Location Strip */
+    .status-strip {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .status-strip {
+      color: #8ce0b6;
+    }
+
+    /* Main Scroll Area */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 90px;
+      scroll-behavior: smooth;
+    }
+
+    .main-content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .main-content::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Components */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner h2 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 13px;
+      opacity: 0.92;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .hero-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-google {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1.5px solid #d1d5db;
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Filter Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Food Cards */
+    .food-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+
+    .food-img-wrap {
+      position: relative;
+      height: 155px;
+      background: var(--bg-subtle);
+    }
+
+    .food-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .food-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(18, 77, 49, 0.92);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .safety-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #124d31;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .safety-badge.expired {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .food-body {
+      padding: 14px;
+    }
+
+    .food-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .food-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .food-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    /* Forms */
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* Role Selector Grid */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .role-option {
+      background: var(--bg-app);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .role-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .role-option .r-icon {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .role-option .r-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .role-option .r-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Fallujah Interactive Map */
+    .map-box {
+      background: #e6efe9;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      height: 290px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    body.dark-mode .map-box {
+      background: #13221b;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      cursor: pointer;
+      border: 2px solid #fff;
+      transition: transform 0.2s;
+    }
+
+    .map-pin:hover {
+      transform: translate(-50%, -105%) scale(1.06);
+      z-index: 10;
+    }
+
+    .map-pin.user-pin {
+      background: #2563eb;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item .nav-ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      width: 100%;
+      max-height: 88%;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      overflow-y: auto;
+      animation: slideUp 0.28s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Status Pills */
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-green { background: var(--primary-light); color: var(--primary); }
+    .pill-amber { background: var(--accent-light); color: var(--accent); }
+    .pill-red { background: var(--danger-light); color: var(--danger); }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 72px;
+      left: 16px;
+      right: 16px;
+      background: #124d31;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 120;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* DB Table Viewer */
+    .db-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    table.db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: right;
+    }
+
+    table.db-table th, table.db-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.db-table th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Splash / Welcome Screen -->
+    <div id="splashScreen" class="overlay-screen">
+      <div style="margin-top: 24px;">
+        <div class="logo-badge">🌿</div>
+        <h1 style="font-size: 28px; font-weight: 900; margin-bottom: 6px;">زاد الخير</h1>
+        <p style="font-size: 13px; opacity: 0.85; letter-spacing: 1px;">ZAAD ALKHAIR • الفلوجة</p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.12); padding: 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);">
+        <p style="font-size: 17px; font-weight: 800; margin-bottom: 8px;">"لا تهدر الطعام، اجعل منه أملاً لغيرك"</p>
+        <p style="font-size: 13px; opacity: 0.9; line-height: 1.6;">
+          المنصة الخيرية الأولى في مدينة الفلوجة لإنقاذ فائض الطعام الصالح من المطاعم والمخابز والولائم وإيصاله بأمان للعائلات المتعففة.
+        </p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-white" style="padding: 14px; font-size: 15px;" onclick="enterApp()">
+          🚀 الدخول إلى التطبيق
+        </button>
+        <button class="btn btn-ghost" style="padding: 12px; font-size: 13px;" onclick="enterApp(true)">
+          🔐 تسجيل الدخول بحساب جوجل وتحديد الدور
+        </button>
+      </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon">🌿</div>
+        <div>
+          <div class="brand-title">زاد الخير • الفلوجة</div>
+          <div class="brand-sub" id="headerRoleBadge">مستفيد / عائلة متعففة</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" title="تحديد موقعي على خرائط جوجل" onclick="detectUserLocation()">📍</button>
+        <button class="icon-btn" title="الإشعارات" onclick="openNotificationsModal()">
+          🔔
+          <span class="badge-dot" id="notifCount">3</span>
+        </button>
+        <button class="icon-btn" title="الوضع الليلي / النهاري" onclick="toggleDarkMode()">🌓</button>
+        <button class="icon-btn" title="تسجيل الدخول / تبديل الحساب" onclick="openGoogleLoginModal()">👤</button>
+      </div>
+    </header>
+
+    <!-- Active Role & GPS Location Strip -->
+    <div class="status-strip">
+      <span id="activeUserLabel">👤 زائر (حي الضباط - الفلوجة)</span>
+      <button class="link-btn" style="color: inherit; text-decoration: underline;" onclick="openGoogleLoginModal()">تبديل الحساب</button>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content" id="mainScroll">
+
+      <!-- SCREEN 1: HOME -->
+      <section id="screen-home" class="screen active">
+        <div class="hero-banner">
+          <h2>لا تهدر الطعام، اجعل منه أملاً لغيرك</h2>
+          <p>مبادرة أهل الفلوجة للتكافل الغذائي: نربط مطاعم ومخابز المدينة بالعائلات المستفيدة وفرق التطوع وفق أعلى معايير سلامة الغذاء.</p>
+          <div class="hero-btns">
+            <button class="btn btn-white" onclick="switchTab('donate')">➕ تبرع بالطعام</button>
+            <button class="btn btn-ghost" onclick="switchTab('donations')">🍱 تصفح الوجبات</button>
+          </div>
+        </div>
+
+        <!-- Live Fallujah Impact Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" id="statRescued">1,485</div>
+            <div class="stat-label">وجبة تم إنقاذها</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statFamilies">420</div>
+            <div class="stat-label">عائلة مستفيدة</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statActiveMeals">6</div>
+            <div class="stat-label">وجبات متاحة الآن</div>
+          </div>
+        </div>
+
+        <!-- Role Quick Action Card -->
+        <div class="card-box" id="roleQuickBox"></div>
+
+        <!-- Interactive Mini Map Preview -->
+        <div class="section-head">
+          <div class="section-title">🗺️ خريطة التبرعات في أحياء الفلوجة</div>
+          <button class="link-btn" onclick="switchTab('map')">تكبير الخريطة ←</button>
+        </div>
+        <div class="map-box" style="height: 200px;" id="homeMiniMap"></div>
+
+        <!-- Featured Available Meals -->
+        <div class="section-head">
+          <div class="section-title">🍲 أحدث التبرعات الغذائية</div>
+          <button class="link-btn" onclick="switchTab('donations')">عرض الكل ←</button>
+        </div>
+        <div id="homeMealsList"></div>
+      </section>
+
+      <!-- SCREEN 2: ALL DONATIONS & SEARCH -->
+      <section id="screen-donations" class="screen">
+        <div class="section-head" style="margin-top: 0;">
+          <div class="section-title">🍱 التبرعات الغذائية في الفلوجة</div>
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="searchInput" class="form-control" placeholder="ابحث عن وجبة أو مطعم في الفلوجة..." oninput="renderMeals()">
+        </div>
+
+        <!-- Fallujah Neighborhoods Filter -->
+        <div class="chips-row" id="districtChips"></div>
+
+        <div id="allMealsList"></div>
+      </section>
+
+      <!-- SCREEN 3: ADD DONATION / ROLE WORKSPACE -->
+      <section id="screen-donate" class="screen">
+        <div id="workspaceContainer"></div>
+      </section>
+
+      <!-- SCREEN 4: FALLUJAH INTERACTIVE MAP & GOOGLE MAPS -->
+      <section id="screen-map" class="screen">
+        <div class="section-head" style="margin-top: 0;">
+          <div class="section-title">📍 خريطة الفلوجة وتحديد الموقع</div>
+          <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="detectUserLocation()">
+            🎯 تحديد موقعي GPS
+          </button>
+        </div>
+
+        <div class="card-box" style="padding: 12px;">
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;" id="gpsStatusText">
+            اضغط على "تحديد موقعي GPS" لعرض إحداثياتك الدقيقة في الفلوجة وفتح المسار على خرائط جوجل.
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <a id="openGoogleMapsLink" href="https://www.google.com/maps/search/?api=1&query=33.3500,43.7833" target="_blank" class="btn btn-outline" style="flex: 1; font-size: 12px;">
+              🌍 فتح الفلوجة في خرائط جوجل
+            </a>
+          </div>
+        </div>
+
+        <div class="map-box" id="fullFallujahMap"></div>
+
+        <div class="section-title" style="margin-bottom: 10px;">🏪 نقاط التوزيع والمطاعم المشاركة</div>
+        <div id="mapLocationsList"></div>
+      </section>
+
+      <!-- SCREEN 5: ACCOUNT, DATABASE & ADMIN -->
+      <section id="screen-account" class="screen">
+        <div class="card-box">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+            <div style="width: 52px; height: 52px; border-radius: 16px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800;" id="profileAvatar">ز</div>
+            <div style="flex: 1;">
+              <div style="font-size: 16px; font-weight: 800;" id="profileName">مستخدم زاد الخير</div>
+              <div style="font-size: 12px; color: var(--text-muted);" id="profileEmail">fallujah@zaadalkhair.iq</div>
+              <span class="pill pill-green" style="margin-top: 4px;" id="profileRolePill">مستفيد</span>
+            </div>
+          </div>
+
+          <button class="btn btn-google" onclick="openGoogleLoginModal()">
+            <span style="font-weight: 900; color: #ea4335;">G</span> تسجيل الدخول بحساب جوجل وتغيير الدور
+          </button>
+        </div>
+
+        <!-- Role Switcher Quick Buttons -->
+        <div class="card-box">
+          <div class="section-title" style="font-size: 14px; margin-bottom: 10px;">🔄 التبديل السريع بين أنواع الحسابات</div>
+          <div class="roles-grid" id="quickRoleGrid"></div>
+        </div>
+
+        <!-- Admin & Live Database Panel -->
+        <div class="card-box">
+          <div class="section-title" style="font-size: 14px; margin-bottom: 8px;">🗄️ قاعدة بيانات النظام الحية (9 جداول)</div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+            جميع التبرعات والطلبات والمستخدمين محفوظة في قاعدة البيانات المحلية ويمكن استعراضها أو تصديرها.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary" style="flex: 1;" onclick="openDatabaseModal()">📊 استعراض الجداول</button>
+            <button class="btn btn-outline" onclick="exportDatabaseJSON()">⬇️ تصدير JSON</button>
+            <button class="btn btn-danger" onclick="resetDatabase()">🔄 إعادة ضبط</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <span class="nav-ico">🏠</span>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" data-tab="donations" onclick="switchTab('donations')">
+        <span class="nav-ico">🍱</span>
+        <span>الوجبات</span>
+      </button>
+      <button class="nav-item" data-tab="donate" onclick="switchTab('donate')">
+        <span class="nav-ico">⚡</span>
+        <span id="navCenterLabel">المهام</span>
+      </button>
+      <button class="nav-item" data-tab="map" onclick="switchTab('map')">
+        <span class="nav-ico">🗺️</span>
+        <span>الخريطة</span>
+      </button>
+      <button class="nav-item" data-tab="account" onclick="switchTab('account')">
+        <span class="nav-ico">👤</span>
+        <span>حسابي</span>
+      </button>
+    </nav>
+
+    <!-- MODAL: MEAL DETAILS & FOOD SAFETY -->
+    <div id="mealModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'mealModal')">
+      <div class="modal-sheet" id="mealModalContent"></div>
+    </div>
+
+    <!-- MODAL: GOOGLE SIGN-IN & ROLE SELECTION -->
+    <div id="googleModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'googleModal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3 style="font-size: 16px; font-weight: 800;">🔐 تسجيل الدخول بحساب جوجل</h3>
+          <button class="close-btn" onclick="closeModal('googleModal')">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">اختر حساب جوجل أو أدخل بياناتك</label>
+          <select id="googleAccountPreset" class="form-control" onchange="fillGooglePreset()">
+            <option value="ayoub.fallujah@gmail.com|أيوب منهل العيساوي">ayoub.fallujah@gmail.com (أيوب العيساوي)</option>
+            <option value="zarzour.rest@gmail.com|إدارة مطعم زرزور - الفلوجة">zarzour.rest@gmail.com (مطعم زرزور)</option>
+            <option value="fallujah.relief@gmail.com|فريق شباب الفلوجة التطوعي">fallujah.relief@gmail.com (فريق تطوعي)</option>
+            <option value="captain.anbar@gmail.com|الكابتن عمر الدليمي - توصيل">captain.anbar@gmail.com (مندوب توصيل)</option>
+            <option value="custom">إدخال حساب جوجل جديد...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل</label>
+          <input type="text" id="loginNameInput" class="form-control" value="أيوب منهل العيساوي">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني (Google)</label>
+          <input type="email" id="loginEmailInput" class="form-control" value="ayoub.fallujah@gmail.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الحي السكني في الفلوجة</label>
+          <select id="loginDistrictInput" class="form-control">
+            <option value="حي الضباط">حي الضباط</option>
+            <option value="شارع الثرثار">شارع الثرثار</option>
+            <option value="حي الجولان">حي الجولان</option>
+            <option value="حي نزال">حي نزال</option>
+            <option value="حي المعلمين">حي المعلمين</option>
+            <option value="حي الأندلس">حي الأندلس</option>
+            <option value="حي الشهداء">حي الشهداء</option>
+            <option value="الحي الصناعي">الحي الصناعي</option>
+          </select>
+        </div>
+
+        <label class="form-label">حدد نوع حسابك في المنصة:</label>
+        <div class="roles-grid" id="modalRoleGrid"></div>
+
+        <button class="btn btn-primary" style="width: 100%; margin-top: 12px; padding: 13px;" onclick="confirmGoogleLogin()">
+          ✅ تأكيد الدخول وتفعيل الصلاحيات
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: NOTIFICATIONS -->
+    <div id="notifModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'notifModal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3 style="font-size: 16px; font-weight: 800;">🔔 الإشعارات والتنبيهات</h3>
+          <button class="close-btn" onclick="closeModal('notifModal')">✕</button>
+        </div>
+        <div id="notifList"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: DATABASE VIEWER -->
+    <div id="dbModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'dbModal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3 style="font-size: 16px; font-weight: 800;">🗄️ قاعدة بيانات زاد الخير (9 جداول)</h3>
+          <button class="close-btn" onclick="closeModal('dbModal')">✕</button>
+        </div>
+        <div class="chips-row" id="dbTableTabs"></div>
+        <div class="db-table-wrap" id="dbTableContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. ROLES & FALLUJAH CONFIGURATION
+    // ==========================================
+    const ROLES = {
+      restaurant: { id: 'restaurant', name: 'صاحب مطعم أو مخبز', icon: '🍽️', desc: 'إضافة فائض الطعام وإدارة الطلبات', navLabel: 'إضافة فائض' },
+      donor:      { id: 'donor',      name: 'متبرع (ولائم وأفراد)', icon: '🤝', desc: 'التبرع بالوجبات المنزلية والولائم', navLabel: 'تبرع الآن' },
+      beneficiary:{ id: 'beneficiary',name: 'مستفيد / عائلة', icon: '🏠', desc: 'تصفح الوجبات وطلب الاستلام', navLabel: 'طلباتي' },
+      volunteer:  { id: 'volunteer',  name: 'فريق تطوعي', icon: '🦺', desc: 'الفرز والتوزيع الميداني بالفلوجة', navLabel: 'التطوع' },
+      driver:     { id: 'driver',     name: 'صاحب توصيل الطلبات', icon: '🛵', desc: 'نقل الوجبات عبر خرائط جوجل', navLabel: 'التوصيل' },
+      admin:      { id: 'admin',      name: 'مدير النظام', icon: '🛡️', desc: 'الإشراف الكامل وقاعدة البيانات', navLabel: 'الإدارة' }
+    };
+
+    const DISTRICTS = ['الكل', 'شارع الثرثار', 'حي الضباط', 'حي الجولان', 'حي نزال', 'حي المعلمين', 'الحي الصناعي', 'حي الأندلس'];
+
+    // ==========================================
+    // 2. INITIAL REALISTIC FALLUJAH DATABASE
+    // ==========================================
+    const DEFAULT_DB = {
+      Users: [
+        { id: 'USR-1', name: 'أيوب منهل العيساوي', email: 'ayoub.fallujah@gmail.com', role: 'beneficiary', district: 'حي الضباط', phone: '07801234567' },
+        { id: 'USR-2', name: 'مطعم زرزور', email: 'zarzour.rest@gmail.com', role: 'restaurant', district: 'شارع الثرثار', phone: '07812223344' },
+        { id: 'USR-3', name: 'فريق شباب الفلوجة التطوعي', email: 'fallujah.relief@gmail.com', role: 'volunteer', district: 'حي الجولان', phone: '07705556677' },
+        { id: 'USR-4', name: 'الكابتن عمر الدليمي', email: 'captain.anbar@gmail.com', role: 'driver', district: 'حي نزال', phone: '07829998877' }
+      ],
+      Restaurants: [
+        { id: 'RST-1', name: 'مطعم زرزور', district: 'شارع الثرثار', lat: 33.3525, lng: 43.7780, mapX: 38, mapY: 42, rating: '4.9', verified: true },
+        { id: 'RST-2', name: 'مطعم الحاج حسين للمشويات', district: 'حي الضباط', lat: 33.3560, lng: 43.7920, mapX: 68, mapY: 34, rating: '4.8', verified: true },
+        { id: 'RST-3', name: 'أفران ومخابز الفلوجة الحديثة', district: 'الحي الصناعي', lat: 33.3410, lng: 43.8010, mapX: 78, mapY: 68, rating: '4.7', verified: true },
+        { id: 'RST-4', name: 'مطعم الديوان الملكي', district: 'حي الجولان', lat: 33.3615, lng: 43.7720, mapX: 28, mapY: 25, rating: '4.9', verified: true },
+        { id: 'RST-5', name: 'أسواق الأنبار المركزية', district: 'حي المعلمين', lat: 33.3480, lng: 43.7880, mapX: 55, mapY: 52, rating: '4.6', verified: true }
+      ],
+      FoodItems: [
+        {
+          id: 'FOOD-101',
+          title: 'قوزي لحم عراقي مع تمن عنبر',
+          donorName: 'مطعم زرزور',
+          donorType: 'مطعم موثق',
+          district: 'شارع الثرثار',
+          quantity: 14,
+          unit: 'وجبة',
+          prepTime: 'اليوم 12:30 م',
+          expiresAt: Date.now() + 3.5 * 3600 * 1000,
+          storage: 'حفظ ساخن فوق 65°م',
+          allergens: 'مكسرات (لوز وزبيب)، غلوتين',
+          image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80',
+          lat: 33.3525,
+          lng: 43.7780,
+          mapX: 38,
+          mapY: 42,
+          status: 'متاح'
+        },
+        {
+          id: 'FOOD-102',
+          title: 'كباب عراقي مشوي على الفحم مع مقبلات',
+          donorName: 'مطعم الحاج حسين للمشويات',
+          donorType: 'مطعم موثق',
+          district: 'حي الضباط',
+          quantity: 20,
+          unit: 'نفر',
+          prepTime: 'اليوم 01:00 م',
+          expiresAt: Date.now() + 2.8 * 3600 * 1000,
+          storage: 'يُستهلك خلال 3 ساعات',
+          allergens: 'سمسم (طحينة)، غلوتين',
+          image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=80',
+          lat: 33.3560,
+          lng: 43.7920,
+          mapX: 68,
+          mapY: 34,
+          status: 'متاح'
+        },
+        {
+          id: 'FOOD-103',
+          title: 'صمون حجر طازج وكاهي وقيمر',
+          donorName: 'أفران ومخابز الفلوجة الحديثة',
+          donorType: 'مخبز',
+          district: 'الحي الصناعي',
+          quantity: 35,
+          unit: 'حصة',
+          prepTime: 'اليوم 11:00 ص',
+          expiresAt: Date.now() + 4.2 * 3600 * 1000,
+          storage: 'مكان جاف ومبرد للقيمر',
+          allergens: 'حليب ومشتقاته، قمح',
+          image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80',
+          lat: 33.3410,
+          lng: 43.8010,
+          mapX: 78,
+          mapY: 68,
+          status: 'متاح'
+        },
+        {
+          id: 'FOOD-104',
+          title: 'دولمة عراقية ومقلوبة دجاج (وليمة عائلية)',
+          donorName: 'مضيف الحاج أبو مصطفى',
+          donorType: 'متبرع فردي',
+          district: 'حي الجولان',
+          quantity: 12,
+          unit: 'حافظة',
+          prepTime: 'اليوم 12:15 م',
+          expiresAt: Date.now() + 2.2 * 3600 * 1000,
+          storage: 'حفظ ساخن ومحكم الإغلاق',
+          allergens: 'لا يوجد',
+          image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=80',
+          lat: 33.3615,
+          lng: 43.7720,
+          mapX: 28,
+          mapY: 25,
+          status: 'متاح'
+        },
+        {
+          id: 'FOOD-105',
+          title: 'سلات خضروات وفواكه وألبان طازجة',
+          donorName: 'أسواق الأنبار المركزية',
+          donorType: 'سوبرماركت',
+          district: 'حي المعلمين',
+          quantity: 18,
+          unit: 'سلة غذائية',
+          prepTime: 'اليوم 10:30 ص',
+          expiresAt: Date.now() + 6.0 * 3600 * 1000,
+          storage: 'تبريد 4°م للألبان',
+          allergens: 'منتجات ألبان',
+          image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',
+          lat: 33.3480,
+          lng: 43.7880,
+          mapX: 55,
+          mapY: 52,
+          status: 'متاح'
+        }
+      ],
+      Donations: [
+        { id: 'DON-1', foodId: 'FOOD-101', donor: 'مطعم زرزور', qty: 14, date: '2026-12-05', status: 'نشط' },
+        { id: 'DON-2', foodId: 'FOOD-102', donor: 'مطعم الحاج حسين', qty: 20, date: '2026-12-05', status: 'نشط' }
+      ],
+      Requests: [
+        { id: 'REQ-501', foodId: 'FOOD-101', foodTitle: 'قوزي لحم عراقي مع تمن عنبر', beneficiary: 'عائلة أم أحمد - حي نزال', qty: 3, district: 'حي نزال', status: 'بانتظار الموافقة', time: 'منذ 12 دقيقة' },
+        { id: 'REQ-502', foodId: 'FOOD-102', foodTitle: 'كباب عراقي مشوي على الفحم', beneficiary: 'عائلة أبو سيف - حي الضباط', qty: 4, district: 'حي الضباط', status: 'جاري التوصيل', time: 'منذ 25 دقيقة' }
+      ],
+      Volunteers: [
+        { id: 'VOL-1', team: 'فريق شباب الفلوجة التطوعي', task: 'تغليف وتوزيع 40 وجبة في حي الجولان', members: 8, status: 'قيد التنفيذ' },
+        { id: 'VOL-2', team: 'مبادرة تكافل الأنبار', task: 'فرز سلات أسواق الأنبار المركزية', members: 5, status: 'متاح للانضمام' }
+      ],
+      Deliveries: [
+        { id: 'DEL-901', reqId: 'REQ-502', foodTitle: 'كباب عراقي مشوي (4 نفر)', pickup: 'مطعم الحاج حسين - حي الضباط', dropoff: 'حي الضباط قرب جامع الفرقان', lat: 33.3560, lng: 43.7920, driver: 'الكابتن عمر الدليمي', status: 'في الطريق للمستفيد' },
+        { id: 'DEL-902', reqId: 'REQ-501', foodTitle: 'قوزي لحم عراقي (3 وجبات)', pickup: 'مطعم زرزور - شارع الثرثار', dropoff: 'حي نزال قرب المدرسة المركزية', lat: 33.3525, lng: 43.7780, driver: 'بانتظار مندوب', status: 'جاهز للاستلام' }
+      ],
+      Notifications: [
+        { id: 'NOT-1', title: 'وجبات جديدة في شارع الثرثار', body: 'أضاف مطعم زرزور 14 وجبة قوزي لحم طازجة.', time: 'منذ 5 دقائق' },
+        { id: 'NOT-2', title: 'تحديث سلامة الغذاء', body: 'تم فحص وتوثيق جميع الوجبات المعروضة اليوم في الفلوجة.', time: 'منذ 30 دقيقة' },
+        { id: 'NOT-3', title: 'نداء للمتطوعين', body: 'حملة توزيع مسائية في حي الجولان بحاجة لـ 3 متطوعين.', time: 'منذ ساعة' }
+      ],
+      Reports: [
+        { id: 'REP-1', target: 'FOOD-103', reason: 'التأكد من حفظ القيمر مبرداً', status: 'تمت المعالجة ✅' }
+      ]
+    };
+
+    // ==========================================
+    // 3. STATE & DATABASE PERSISTENCE
+    // ==========================================
+    let db = JSON.parse(localStorage.getItem('zaad_fallujah_db_v3')) || structuredClone(DEFAULT_DB);
+    let currentUser = JSON.parse(localStorage.getItem('zaad_fallujah_user_v3')) || {
+      name: 'أيوب منهل العيساوي',
+      email: 'ayoub.fallujah@gmail.com',
+      role: 'beneficiary',
+      district: 'حي الضباط',
+      lat: 33.3540,
+      lng: 43.7850
+    };
+    let selectedDistrict = 'الكل';
+    let selectedLoginRole = currentUser.role;
+    let activeDbTable = 'FoodItems';
+
+    function saveDB() {
+      localStorage.setItem('zaad_fallujah_db_v3', JSON.stringify(db));
+      localStorage.setItem('zaad_fallujah_user_v3', JSON.stringify(currentUser));
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // ==========================================
+    // 4. SPLASH, NAVIGATION & THEME
+    // ==========================================
+    function enterApp(openLogin = false) {
+      document.getElementById('splashScreen').classList.add('hidden');
+      if (openLogin) {
+        setTimeout(() => openGoogleLoginModal(), 250);
+      }
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${tabId}`).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      document.getElementById('mainScroll').scrollTop = 0;
+      if (tabId === 'donate') renderWorkspace();
+      if (tabId === 'map') renderMaps();
+    }
+
+    // ==========================================
+    // 5. GOOGLE SIGN-IN & ROLE MANAGEMENT
+    // ==========================================
+    function openGoogleLoginModal() {
+      selectedLoginRole = currentUser.role;
+      document.getElementById('loginNameInput').value = currentUser.name;
+      document.getElementById('loginEmailInput').value = currentUser.email;
+      document.getElementById('loginDistrictInput').value = currentUser.district;
+      renderModalRoles();
+      document.getElementById('googleModal').classList.add('open');
+    }
+
+    function fillGooglePreset() {
+      const val = document.getElementById('googleAccountPreset').value;
+      if (val === 'custom') {
+        document.getElementById('loginNameInput').value = '';
+        document.getElementById('loginEmailInput').value = '';
+        return;
+      }
+      const [email, name] = val.split('|');
+      document.getElementById('loginEmailInput').value = email;
+      document.getElementById('loginNameInput').value = name;
+    }
+
+    function renderModalRoles() {
+      const grid = document.getElementById('modalRoleGrid');
+      grid.innerHTML = Object.values(ROLES).map(r => `
+        <div class="role-option ${selectedLoginRole === r.id ? 'selected' : ''}" onclick="selectModalRole('${r.id}')">
+          <div class="r-icon">${r.icon}</div>
+          <div class="r-name">${r.name}</div>
+          <div class="r-desc">${r.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectModalRole(roleId) {
+      selectedLoginRole = roleId;
+      renderModalRoles();
+    }
+
+    function confirmGoogleLogin() {
+      const name = document.getElementById('loginNameInput').value.trim();
+      const email = document.getElementById('loginEmailInput').value.trim();
+      const district = document.getElementById('loginDistrictInput').value;
+
+      if (!name || !email) {
+        showToast('⚠️ يرجى إدخال الاسم والبريد الإلكتروني');
+        return;
+      }
+
+      currentUser.name = name;
+      currentUser.email = email;
+      currentUser.role = selectedLoginRole;
+      currentUser.district = district;
+
+      if (!db.Users.some(u => u.email === email)) {
+        db.Users.push({
+          id: 'USR-' + (db.Users.length + 1),
+          name,
+          email,
+          role: selectedLoginRole,
+          district,
+          phone: '07800000000'
+        });
+      }
+
+      saveDB();
+      applyUserRoleUI();
+      closeModal('googleModal');
+      showToast(`✅ أهلاً ${name}! تم تفعيل حساب (${ROLES[selectedLoginRole].name})`);
+    }
+
+    function quickSwitchRole(roleId) {
+      currentUser.role = roleId;
+      saveDB();
+      applyUserRoleUI();
+      showToast(`🔄 تم التبديل إلى: ${ROLES[roleId].name}`);
+    }
+
+    function applyUserRoleUI() {
+      const roleObj = ROLES[currentUser.role] || ROLES.beneficiary;
+      document.getElementById('headerRoleBadge').textContent = `${roleObj.icon} ${roleObj.name}`;
+      document.getElementById('activeUserLabel').textContent = `👤 ${currentUser.name} (${currentUser.district})`;
+      document.getElementById('navCenterLabel').textContent = roleObj.navLabel;
+
+      document.getElementById('profileAvatar').textContent = currentUser.name.charAt(0);
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileEmail').textContent = currentUser.email;
+      document.getElementById('profileRolePill').textContent = `${roleObj.icon} ${roleObj.name}`;
+
+      renderQuickRoleGrid();
+      renderRoleQuickBox();
+      renderWorkspace();
+    }
+
+    function renderQuickRoleGrid() {
+      const grid = document.getElementById('quickRoleGrid');
+      grid.innerHTML = Object.values(ROLES).map(r => `
+        <div class="role-option ${currentUser.role === r.id ? 'selected' : ''}" onclick="quickSwitchRole('${r.id}')">
+          <div class="r-icon">${r.icon}</div>
+          <div class="r-name">${r.name}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderRoleQuickBox() {
+      const box = document.getElementById('roleQuickBox');
+      const r = currentUser.role;
+      let html = '';
+
+      if (r === 'restaurant' || r === 'donor') {
+        html = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800; font-size:14px;">${ROLES[r].icon} لوحة ${ROLES[r].name}</div>
+              <div style="font-size:12px; color:var(--text-muted);">لديك ${db.Requests.filter(x => x.status === 'بانتظار الموافقة').length} طلبات استلام بانتظار موافقتك</div>
+            </div>
+            <button class="btn btn-primary" onclick="switchTab('donate')">إدارة وإضافة</button>
+          </div>`;
+      } else if (r === 'volunteer') {
+        html = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800; font-size:14px;">🦺 مهام الفرق التطوعية بالفلوجة</div>
+              <div style="font-size:12px; color:var(--text-muted);">${db.Volunteers.length} حملات ميدانية نشطة اليوم</div>
+            </div>
+            <button class="btn btn-primary" onclick="switchTab('donate')">عرض المهام</button>
+          </div>`;
+      } else if (r === 'driver') {
+        html = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800; font-size:14px;">🛵 لوحة مندوب التوصيل</div>
+              <div style="font-size:12px; color:var(--text-muted);">${db.Deliveries.length} طلبات توصيل في أحياء الفلوجة</div>
+            </div>
+            <button class="btn btn-primary" onclick="switchTab('donate')">بدء التوصيل</button>
+          </div>`;
+      } else if (r === 'admin') {
+        html = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800; font-size:14px;">🛡️ لوحة تحكم مدير النظام</div>
+              <div style="font-size:12px; color:var(--text-muted);">إدارة المستخدمين، البلاغات، وقاعدة البيانات</div>
+            </div>
+            <button class="btn btn-primary" onclick="switchTab('donate')">لوحة الإدارة</button>
+          </div>`;
+      } else {
+        html = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:800; font-size:14px;">🏠 أهلاً بك في زاد الخير</div>
+              <div style="font-size:12px; color:var(--text-muted);">يمكنك طلب الوجبات القريبة من حيّك مجاناً وبخصوصية تامة</div>
+            </div>
+            <button class="btn btn-primary" onclick="switchTab('donate')">طلباتي (${db.Requests.length})</button>
+          </div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    // ==========================================
+    // 6. FOOD ITEMS, SAFETY TIMER & REQUESTS
+    // ==========================================
+    function formatRemainingTime(expiresAt) {
+      const diff = expiresAt - Date.now();
+      if (diff <= 0) return { text: '⛔ انتهت المدة الآمنة', expired: true };
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      return { text: `⏳ آمن لمدة ${hrs}س و ${mins}د`, expired: false };
+    }
+
+    function renderDistrictChips() {
+      const row = document.getElementById('districtChips');
+      row.innerHTML = DISTRICTS.map(d => `
+        <button class="chip ${selectedDistrict === d ? 'active' : ''}" onclick="filterDistrict('${d}')">${d}</button>
+      `).join('');
+    }
+
+    function filterDistrict(district) {
+      selectedDistrict = district;
+      renderDistrictChips();
+      renderMeals();
+    }
+
+    function buildMealCardHTML(item) {
+      const safety = formatRemainingTime(item.expiresAt);
+      const canRequest = !safety.expired && item.quantity > 0;
+
+      return `
+        <div class="food-card">
+          <div class="food-img-wrap" onclick="openMealDetails('${item.id}')">
+            <img src="${item.image}" alt="${item.title}" loading="lazy">
+            <span class="food-badge">📍 ${item.district}</span>
+            <span class="safety-badge ${safety.expired ? 'expired' : ''}">${safety.text}</span>
+          </div>
+          <div class="food-body">
+            <div class="food-title">${item.title}</div>
+            <div class="food-meta">
+              <span>🏪 ${item.donorName}</span>
+              <span>📦 المتبقي: <strong>${item.quantity} ${item.unit}</strong></span>
+            </div>
+            <div class="food-footer">
+              <button class="btn btn-outline" style="padding: 8px 12px; font-size: 12px;" onclick="openMealDetails('${item.id}')">
+                🔍 التفاصيل والسلامة
+              </button>
+              <button class="btn btn-primary" style="padding: 8px 14px; font-size: 12px;" ${canRequest ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="requestMeal('${item.id}')">
+                ${canRequest ? '🤲 طلب استلام' : 'غير متاح'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMeals() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const filtered = db.FoodItems.filter(item => {
+        const matchDist = selectedDistrict === 'الكل' || item.district === selectedDistrict;
+        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.donorName.toLowerCase().includes(q) || item.district.toLowerCase().includes(q);
+        return matchDist && matchQuery;
+      });
+
+      document.getElementById('homeMealsList').innerHTML = db.FoodItems.slice(0, 3).map(buildMealCardHTML).join('');
+      document.getElementById('allMealsList').innerHTML = filtered.length
+        ? filtered.map(buildMealCardHTML).join('')
+        : `<div class="card-box" style="text-align:center; color:var(--text-muted);">لا توجد وجبات مطابقة لبحثك في هذا الحي حالياً.</div>`;
+    }
+
+    function openMealDetails(foodId) {
+      const item = db.FoodItems.find(f => f.id === foodId);
+      if (!item) return;
+      const safety = formatRemainingTime(item.expiresAt);
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`;
+
+      document.getElementById('mealModalContent').innerHTML = `
+        <div class="modal-head">
+          <h3 style="font-size: 16px; font-weight: 800;">🍱 تفاصيل الوجبة وسلامة الغذاء</h3>
+          <button class="close-btn" onclick="closeModal('mealModal')">✕</button>
+        </div>
+        <img src="${item.image}" style="width:100%; height:170px; object-fit:cover; border-radius:14px; margin-bottom:12px;">
+        <h2 style="font-size:18px; font-weight:800; margin-bottom:6px;">${item.title}</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">المتبرع: <strong>${item.donorName}</strong> (${item.donorType}) • ${item.district}</p>
+
+        <div class="card-box" style="background: var(--bg-app); padding: 12px; font-size: 12px; line-height: 1.8;">
+          <div>🛡️ <strong>حالة السلامة:</strong> ${safety.text}</div>
+          <div>🕒 <strong>وقت التحضير:</strong> ${item.prepTime}</div>
+          <div>❄️ <strong>شروط الحفظ:</strong> ${item.storage}</div>
+          <div>⚠️ <strong>مسببات الحساسية:</strong> ${item.allergens}</div>
+          <div>📦 <strong>الكمية المتوفرة:</strong> ${item.quantity} ${item.unit}</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:12px;">
+          <a href="${gmapsUrl}" target="_blank" class="btn btn-outline">🗺️ الموقع على خرائط جوجل</a>
+          <button class="btn btn-primary" ${safety.expired || item.quantity <= 0 ? 'disabled' : ''} onclick="requestMeal('${item.id}'); closeModal('mealModal');">
+            🤲 تأكيد طلب الاستلام
+          </button>
+        </div>
+        <button class="btn btn-danger" style="width:100%; margin-top:8px; font-size:12px;" onclick="reportFoodItem('${item.id}')">
+          🚩 الإبلاغ عن مخالفة سلامة غذائية
+        </button>
+      `;
+      document.getElementById('mealModal').classList.add('open');
+    }
+
+    function requestMeal(foodId) {
+      const item = db.FoodItems.find(f => f.id === foodId);
+      if (!item) return;
+
+      const safety = formatRemainingTime(item.expiresAt);
+      if (safety.expired) {
+        showToast('⛔ عذراً، تجاوزت هذه الوجبة المدة الآمنة للاستلام');
+        return;
+      }
+      if (item.quantity <= 0) {
+        showToast('⚠️ نفدت الكمية المتاحة من هذه الوجبة');
+        return;
+      }
+
+      // Prevent duplicate active request by same user for same food
+      const dup = db.Requests.some(r => r.foodId === foodId && r.beneficiary.includes(currentUser.name) && r.status !== 'تم التسليم');
+      if (dup) {
+        showToast('ℹ️ لديك طلب مسبق قيد المتابعة لهذه الوجبة');
+        return;
+      }
+
+      item.quantity -= 1;
+      const newReqId = 'REQ-' + (500 + db.Requests.length + 1);
+      db.Requests.unshift({
+        id: newReqId,
+        foodId: item.id,
+        foodTitle: item.title,
+        beneficiary: `${currentUser.name} - ${currentUser.district}`,
+        qty: 1,
+        district: currentUser.district,
+        status: 'بانتظار الموافقة',
+        time: 'الآن'
+      });
+
+      db.Notifications.unshift({
+        id: 'NOT-' + Date.now(),
+        title: 'تم تسجيل طلب استلام جديد',
+        body: `طلب ${currentUser.name} وجبة (${item.title}) من ${item.donorName}.`,
+        time: 'الآن'
+      });
+
+      saveDB();
+      renderMeals();
+      renderWorkspace();
+      updateNotifBadge();
+      showToast('✅ تم إرسال طلب الاستلام بنجاح!');
+    }
+
+    function reportFoodItem(foodId) {
+      db.Reports.unshift({
+        id: 'REP-' + (db.Reports.length + 1),
+        target: foodId,
+        reason: 'بلاغ مراجعة سلامة غذائية من مستخدم',
+        status: 'قيد المراجعة ⏳'
+      });
+      saveDB();
+      closeModal('mealModal');
+      showToast('🚩 تم إرسال البلاغ لفريق سلامة الغذاء في الفلوجة');
+    }
+
+    // ==========================================
+    // 7. ROLE-SPECIFIC WORKSPACE RENDERER
+    // ==========================================
+    function renderWorkspace() {
+      const container = document.getElementById('workspaceContainer');
+      const role = currentUser.role;
+
+      if (role === 'restaurant' || role === 'donor') {
+        const titleLabel = role === 'restaurant' ? '🍽️ لوحة المطعم / المخبز' : '🤝 لوحة المتبرع (ولائم وأفراد)';
+        container.innerHTML = `
+          <div class="section-head" style="margin-top:0;">
+            <div class="section-title">${titleLabel}</div>
+          </div>
+
+          <div class="card-box">
+            <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">➕ إضافة تبرع غذائي جديد</h3>
+            <div class="form-group">
+              <label class="form-label">اسم الوجبة أو الطعام</label>
+              <input type="text" id="newFoodTitle" class="form-control" placeholder="مثال: 15 وجبة برياني دجاج طازجة">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="form-group">
+                <label class="form-label">الكمية المتاحة</label>
+                <input type="number" id="newFoodQty" class="form-control" value="10" min="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">الحي في الفلوجة</label>
+                <select id="newFoodDistrict" class="form-control">
+                  ${DISTRICTS.filter(d => d !== 'الكل').map(d => `<option value="${d}" ${d === currentUser.district ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="form-group">
+                <label class="form-label">مدة الصلاحية الآمنة (ساعات)</label>
+                <select id="newFoodHours" class="form-control">
+                  <option value="2">ساعتان (طعام ساخن)</option>
+                  <option value="4" selected>4 ساعات</option>
+                  <option value="8">8 ساعات (مخبوزات/مبرد)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">شروط الحفظ</label>
+                <input type="text" id="newFoodStorage" class="form-control" value="حفظ ساخن ومحكم">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">مسببات الحساسية</label>
+              <input type="text" id="newFoodAllergens" class="form-control" value="مكسرات، غلوتين">
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="addNewDonation()">🚀 نشر التبرع الآن</button>
+          </div>
+
+          <div class="section-title" style="margin-bottom:10px;">📥 طلبات الاستلام الواردة (${db.Requests.length})</div>
+          ${db.Requests.map(req => `
+            <div class="card-box">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong>${req.foodTitle}</strong>
+                <span class="pill ${req.status === 'بانتظار الموافقة' ? 'pill-amber' : 'pill-green'}">${req.status}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+                المستفيد: ${req.beneficiary} • الكمية: ${req.qty} • ${req.time}
+              </div>
+              ${req.status === 'بانتظار الموافقة' ? `
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-primary" style="flex:1; padding:7px;" onclick="updateRequestStatus('${req.id}', 'جاهز للتوصيل')">✅ قبول وتجهيز</button>
+                  <button class="btn btn-danger" style="padding:7px 12px;" onclick="updateRequestStatus('${req.id}', 'مرفوض')">✕ رفض</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        `;
+      } else if (role === 'volunteer') {
+        container.innerHTML = `
+          <div class="section-head" style="margin-top:0;">
+            <div class="section-title">🦺 لوحة الفرق التطوعية في الفلوجة</div>
+          </div>
+          <div class="card-box" style="background: var(--primary-light);">
+            <strong>مرحباً أبطال التطوع في الفلوجة!</strong>
+            <p style="font-size:12px; margin-top:4px;">يمكنكم الانضمام لحملات التغليف والتوزيع الميداني وتوثيق مساهماتكم.</p>
+          </div>
+          ${db.Volunteers.map(v => `
+            <div class="card-box">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong>${v.team}</strong>
+                <span class="pill pill-green">${v.status}</span>
+              </div>
+              <p style="font-size:13px; margin-bottom:8px;">📋 المهمة: ${v.task}</p>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; color:var(--text-muted);">👥 المشاركون: ${v.members} متطوع</span>
+                <button class="btn btn-primary" style="padding:7px 14px; font-size:12px;" onclick="joinVolunteerTask('${v.id}')">✋ انضمام للمهمة</button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else if (role === 'driver') {
+        container.innerHTML = `
+          <div class="section-head" style="margin-top:0;">
+            <div class="section-title">🛵 لوحة صاحب توصيل الطلبات</div>
+          </div>
+          ${db.Deliveries.map(d => `
+            <div class="card-box">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong>${d.foodTitle}</strong>
+                <span class="pill pill-amber">${d.status}</span>
+              </div>
+              <div style="font-size:12px; line-height:1.7; margin-bottom:10px;">
+                <div>📤 <strong>الاستلام:</strong> ${d.pickup}</div>
+                <div>📥 <strong>التسليم:</strong> ${d.dropoff}</div>
+                <div>🛵 <strong>المندوب:</strong> ${d.driver}</div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}" target="_blank" class="btn btn-outline" style="font-size:12px;">
+                  🗺️ المسار بخرائط جوجل
+                </a>
+                <button class="btn btn-primary" style="font-size:12px;" onclick="advanceDelivery('${d.id}')">
+                  ✅ تحديث حالة التوصيل
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else if (role === 'admin') {
+        container.innerHTML = `
+          <div class="section-head" style="margin-top:0;">
+            <div class="section-title">🛡️ لوحة تحكم مدير النظام - الفلوجة</div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-num">${db.Users.length}</div><div class="stat-label">المستخدمون</div></div>
+            <div class="stat-card"><div class="stat-num">${db.Restaurants.length}</div><div class="stat-label">المطاعم</div></div>
+            <div class="stat-card"><div class="stat-num">${db.Reports.length}</div><div class="stat-label">البلاغات</div></div>
+          </div>
+          <div class="card-box">
+            <h3 style="font-size:14px; font-weight:800; margin-bottom:8px;">🚩 مراجعة بلاغات سلامة الغذاء</h3>
+            ${db.Reports.map(rep => `
+              <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:12px; display:flex; justify-content:space-between;">
+                <span>${rep.target}: ${rep.reason}</span>
+                <span class="pill pill-amber">${rep.status}</span>
+              </div>
+            `).join('')}
+            <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="openDatabaseModal()">🗄️ فتح قاعدة البيانات الكاملة (9 جداول)</button>
+          </div>
+        `;
+      } else {
+        // Beneficiary view
+        container.innerHTML = `
+          <div class="section-head" style="margin-top:0;">
+            <div class="section-title">🤲 طلباتي ومتابعة التوصيل</div>
+          </div>
+          ${db.Requests.length ? db.Requests.map(req => `
+            <div class="card-box">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong>${req.foodTitle}</strong>
+                <span class="pill pill-green">${req.status}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted);">
+                الحي: ${req.district} • الكمية: ${req.qty} • ${req.time}
+              </div>
+            </div>
+          `).join('') : '<div class="card-box">لا توجد طلبات حالية. تصفح الوجبات المتاحة واطلب ما تحتاجه.</div>'}
+        `;
+      }
+    }
+
+    function addNewDonation() {
+      const title = document.getElementById('newFoodTitle').value.trim();
+      const qty = parseInt(document.getElementById('newFoodQty').value, 10) || 5;
+      const district = document.getElementById('newFoodDistrict').value;
+      const hours = parseFloat(document.getElementById('newFoodHours').value) || 4;
+      const storage = document.getElementById('newFoodStorage').value.trim();
+      const allergens = document.getElementById('newFoodAllergens').value.trim();
+
+      if (!title) {
+        showToast('⚠️ يرجى كتابة اسم الوجبة');
+        return;
+      }
+
+      const newFood = {
+        id: 'FOOD-' + (100 + db.FoodItems.length + 1),
+        title,
+        donorName: currentUser.name,
+        donorType: currentUser.role === 'restaurant' ? 'مطعم موثق' : 'متبرع كريم',
+        district,
+        quantity: qty,
+        unit: 'وجبة',
+        prepTime: 'الآن',
+        expiresAt: Date.now() + hours * 3600 * 1000,
+        storage: storage || 'حفظ آمن',
+        allergens: allergens || 'لا يوجد',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80',
+        lat: currentUser.lat || 33.3525,
+        lng: currentUser.lng || 43.7840,
+        mapX: 30 + Math.floor(Math.random() * 45),
+        mapY: 25 + Math.floor(Math.random() * 45),
+        status: 'متاح'
+      };
+
+      db.FoodItems.unshift(newFood);
+      db.Donations.unshift({ id: 'DON-' + (db.Donations.length + 1), foodId: newFood.id, donor: currentUser.name, qty, date: '2026-12-05', status: 'نشط' });
+      db.Notifications.unshift({
+        id: 'NOT-' + Date.now(),
+        title: `تبرع جديد في ${district}`,
+        body: `أضاف ${currentUser.name} (${qty} ${title}).`,
+        time: 'الآن'
+      });
+
+      saveDB();
+      renderMeals();
+      renderWorkspace();
+      renderMaps();
+      updateNotifBadge();
+      showToast('🎉 تم نشر تبرعك الغذائي لأهالي الفلوجة!');
+    }
+
+    function updateRequestStatus(reqId, status) {
+      const req = db.Requests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = status;
+      if (status === 'جاهز للتوصيل') {
+        db.Deliveries.unshift({
+          id: 'DEL-' + (900 + db.Deliveries.length + 1),
+          reqId: req.id,
+          foodTitle: req.foodTitle,
+          pickup: `${currentUser.name} - ${currentUser.district}`,
+          dropoff: req.beneficiary,
+          lat: 33.3530,
+          lng: 43.7850,
+          driver: 'بانتظار مندوب',
+          status: 'جاهز للاستلام'
+        });
+      }
+      saveDB();
+      renderWorkspace();
+      showToast(`✅ تم تحديث حالة الطلب إلى: ${status}`);
+    }
+
+    function joinVolunteerTask(volId) {
+      const v = db.Volunteers.find(x => x.id === volId);
+      if (v) {
+        v.members += 1;
+        saveDB();
+        renderWorkspace();
+        showToast('🦺 بارك الله فيك! تم تسجيل انضمامك للحملة التطوعية');
+      }
+    }
+
+    function advanceDelivery(delId) {
+      const d = db.Deliveries.find(x => x.id === delId);
+      if (!d) return;
+      if (d.status === 'جاهز للاستلام') {
+        d.driver = currentUser.name;
+        d.status = 'في الطريق للمستفيد';
+      } else {
+        d.status = 'تم التسليم بنجاح ✅';
+      }
+      saveDB();
+      renderWorkspace();
+      showToast(`🛵 تم تحديث حالة التوصيل: ${d.status}`);
+    }
+
+    // ==========================================
+    // 8. FALLUJAH INTERACTIVE MAP & GEOLOCATION
+    // ==========================================
+    function renderMaps() {
+      const mapSvgBg = `
+        <svg viewBox="0 0 400 260" style="width:100%; height:100%; opacity:0.55;">
+          <!-- Euphrates River in Fallujah -->
+          <path d="M 45,0 Q 75,90 40,170 T 65,260" fill="none" stroke="#38bdf8" stroke-width="18" />
+          <!-- Main Highways & Bridges -->
+          <line x1="0" y1="115" x2="400" y2="115" stroke="#94a3b8" stroke-width="6" stroke-dasharray="8,4" />
+          <line x1="210" y1="0" x2="210" y2="260" stroke="#94a3b8" stroke-width="5" />
+          <text x="18" y="45" fill="#0284c7" font-size="11" font-weight="bold">نهر الفرات</text>
+          <text x="95" y="106" fill="#475569" font-size="10" font-weight="bold">جسر الفلوجة</text>
+          <text x="230" y="65" fill="#475569" font-size="11" font-weight="bold">حي الضباط</text>
+          <text x="110" y="60" fill="#475569" font-size="11" font-weight="bold">حي الجولان</text>
+          <text x="240" y="185" fill="#475569" font-size="11" font-weight="bold">حي نزال</text>
+          <text x="305" y="150" fill="#475569" font-size="11" font-weight="bold">الحي الصناعي</text>
+        </svg>
+      `;
+
+      const pinsHtml = db.FoodItems.map(item => `
+        <div class="map-pin" style="left:${item.mapX}%; top:${item.mapY}%;" onclick="openMealDetails('${item.id}')">
+          🍱 ${item.donorName} (${item.quantity})
+        </div>
+      `).join('') + `
+        <div class="map-pin user-pin" style="left:52%; top:48%;">📍 موقعك الحالي</div>
+      `;
+
+      document.getElementById('homeMiniMap').innerHTML = mapSvgBg + pinsHtml;
+      document.getElementById('fullFallujahMap').innerHTML = mapSvgBg + pinsHtml;
+
+      document.getElementById('mapLocationsList').innerHTML = db.Restaurants.map(r => `
+        <div class="card-box" style="display:flex; justify-content:space-between; align-items:center; padding:12px;">
+          <div>
+            <div style="font-weight:800; font-size:14px;">🏪 ${r.name}</div>
+            <div style="font-size:12px; color:var(--text-muted);">📍 ${r.district} • تقييم ${r.rating} ⭐</div>
+          </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" class="btn btn-primary" style="padding:7px 12px; font-size:12px;">
+            🧭 انطلق
+          </a>
+        </div>
+      `).join('');
+    }
+
+    function detectUserLocation() {
+      showToast('📡 جاري تحديد موقعك الجغرافي في الفلوجة...');
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            currentUser.lat = pos.coords.latitude.toFixed(5);
+            currentUser.lng = pos.coords.longitude.toFixed(5);
+            saveDB();
+            updateGpsUI();
+            showToast(`📍 تم تحديد موقعك بدقة (${currentUser.lat}, ${currentUser.lng})`);
+          },
+          () => {
+            // Fallback to Fallujah Center coordinates
+            currentUser.lat = 33.3538;
+            currentUser.lng = 43.7845;
+            saveDB();
+            updateGpsUI();
+            showToast('📍 تم ضبط الموقع على مركز مدينة الفلوجة (حي الضباط)');
+          },
+          { timeout: 5000 }
+        );
+      } else {
+        showToast('📍 تم ضبط الموقع على مركز الفلوجة');
+      }
+    }
+
+    function updateGpsUI() {
+      const gpsText = document.getElementById('gpsStatusText');
+      const link = document.getElementById('openGoogleMapsLink');
+      if (gpsText && link) {
+        gpsText.innerHTML = `✅ إحداثياتك الحالية: <strong>${currentUser.lat}, ${currentUser.lng}</strong> (الفلوجة - الأنبار)`;
+        link.href = `https://www.google.com/maps/search/?api=1&query=${currentUser.lat},${currentUser.lng}`;
+      }
+    }
+
+    // ==========================================
+    // 9. NOTIFICATIONS & DATABASE VIEWER
+    // ==========================================
+    function updateNotifBadge() {
+      document.getElementById('notifCount').textContent = db.Notifications.length;
+    }
+
+    function openNotificationsModal() {
+      document.getElementById('notifList').innerHTML = db.Notifications.map(n => `
+        <div class="card-box" style="padding:12px; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:13px;">${n.title}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin:4px 0;">${n.body}</div>
+          <div style="font-size:10px; color:var(--primary); font-weight:700;">${n.time}</div>
+        </div>
+      `).join('');
+      document.getElementById('notifModal').classList.add('open');
+    }
+
+    function openDatabaseModal() {
+      const tableNames = Object.keys(db);
+      document.getElementById('dbTableTabs').innerHTML = tableNames.map(t => `
+        <button class="chip ${activeDbTable === t ? 'active' : ''}" onclick="switchDbTable('${t}')">${t} (${db[t].length})</button>
+      `).join('');
+      renderDbTableContent();
+      document.getElementById('dbModal').classList.add('open');
+    }
+
+    function switchDbTable(tableName) {
+      activeDbTable = tableName;
+      openDatabaseModal();
+    }
+
+    function renderDbTableContent() {
+      const rows = db[activeDbTable] || [];
+      if (!rows.length) {
+        document.getElementById('dbTableContainer').innerHTML = '<div style="padding:16px; text-align:center;">الجدول فارغ</div>';
+        return;
+      }
+      const cols = Object.keys(rows[0]).filter(k => k !== 'image');
+      document.getElementById('dbTableContainer').innerHTML = `
+        <table class="db-table">
+          <thead>
+            <tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `<tr>${cols.map(c => `<td>${String(r[c]).slice(0, 35)}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function exportDatabaseJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'zaad-alkhair-fallujah-db.json';
+      a.click();
+      showToast('⬇️ تم تصدير قاعدة بيانات زاد الخير بصيغة JSON');
+    }
+
+    function resetDatabase() {
+      db = structuredClone(DEFAULT_DB);
+      saveDB();
+      renderMeals();
+      renderWorkspace();
+      renderMaps();
+      updateNotifBadge();
+      showToast('🔄 تمت استعادة البيانات الافتراضية لمدينة الفلوجة');
+    }
+
+    function updateStats() {
+      const totalQty = db.FoodItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
+      document.getElementById('statActiveMeals').textContent = totalQty;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    // ==========================================
+    // 10. INITIALIZE APP
+    // ==========================================
+    renderDistrictChips();
+    renderMeals();
+    renderMaps();
+    applyUserRoleUI();
+    updateStats();
+    updateNotifBadge();
+  </script>
+</body>
+</html>
